@@ -1,0 +1,243 @@
+<div class="crm-page">
+    <div class="page-header">
+        <div>
+            <h1>CRM & Scorecards</h1>
+            <p>Manage Customers, Suppliers, and view predictive analytics and order history.</p>
+        </div>
+    </div>
+
+    <mat-tab-group animationDuration="0ms" class="enterprise-tabs">
+
+        <!-- CUSTOMERS TAB -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon">people</mat-icon> Customers
+            </ng-template>
+
+            <div class="tab-content" *ngIf="!selectedCustomer">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Customer Directory</div>
+                        <button mat-raised-button color="primary" (click)="toggleCustomerForm()">
+                            <mat-icon>add</mat-icon> Add Customer
+                        </button>
+                    </div>
+
+                    <!-- Add Form inline -->
+                    <div class="inline-form" *ngIf="showCustomerForm">
+                        <h3>New Customer Profile</h3>
+                        <form [formGroup]="customerForm" (ngSubmit)="saveCustomer()">
+                            <div class="form-row">
+                                <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput
+                                        formControlName="name"></mat-form-field>
+                                <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput
+                                        formControlName="email"></mat-form-field>
+                            </div>
+                            <div class="form-row">
+                                <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput
+                                        formControlName="phone"></mat-form-field>
+                                <mat-form-field appearance="outline"><mat-label>Address</mat-label><input matInput
+                                        formControlName="address"></mat-form-field>
+                            </div>
+                            <div class="form-actions">
+                                <button mat-button type="button" (click)="toggleCustomerForm()">Cancel</button>
+                                <button mat-raised-button color="primary" type="submit"
+                                    [disabled]="customerForm.invalid || savingCustomer">
+                                    <mat-spinner *ngIf="savingCustomer" diameter="16"></mat-spinner>
+                                    <span *ngIf="!savingCustomer">Save</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="loading-state" *ngIf="loadingCustomers"><mat-spinner diameter="40"></mat-spinner></div>
+
+                    <table mat-table [dataSource]="customers" *ngIf="!loadingCustomers" class="enterprise-table">
+                        <ng-container matColumnDef="name">
+                            <th mat-header-cell *matHeaderCellDef>Name</th>
+                            <td mat-cell *matCellDef="let c"><strong>{{ c.name }}</strong></td>
+                        </ng-container>
+                        <ng-container matColumnDef="email">
+                            <th mat-header-cell *matHeaderCellDef>Email</th>
+                            <td mat-cell *matCellDef="let c">{{ c.email || '—' }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="phone">
+                            <th mat-header-cell *matHeaderCellDef>Phone</th>
+                            <td mat-cell *matCellDef="let c">{{ c.phone || '—' }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="actions">
+                            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
+                            <td mat-cell *matCellDef="let c" class="text-right">
+                                <button mat-flat-button color="accent" (click)="viewCustomer(c)">View Scorecard</button>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="customerColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: customerColumns;"></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customer Details (Scorecard) -->
+            <div class="tab-content" *ngIf="selectedCustomer">
+                <div class="details-header">
+                    <button mat-button (click)="closeCustomerView()">
+                        <mat-icon>arrow_back</mat-icon> Directory
+                    </button>
+                    <h2>{{ selectedCustomer.name }}</h2>
+                </div>
+
+                <div class="loading-state" *ngIf="loadingCustomerScorecard"><mat-spinner diameter="40"></mat-spinner>
+                </div>
+
+                <div class="kpi-grid" *ngIf="customerScorecard">
+                    <div class="kpi-card kpi-blue">
+                        <div class="kpi-icon"><mat-icon>receipt_long</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Total Sales Orders</div>
+                            <div class="kpi-value">{{ customerScorecard.totalSalesOrders }}</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-green">
+                        <div class="kpi-icon"><mat-icon>check_circle</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Completed Orders</div>
+                            <div class="kpi-value">{{ customerScorecard.completedOrders }}</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-amber">
+                        <div class="kpi-icon"><mat-icon>monetization_on</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Lifetime Value</div>
+                            <div class="kpi-value">${{ customerScorecard.lifetimeValue | number:'1.2-2' }}</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-purple">
+                        <div class="kpi-icon"><mat-icon>event</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Last Order</div>
+                            <div class="kpi-value">{{ (customerScorecard.lastOrderDate | date:'MMM d, y') || 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- SUPPLIERS TAB -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon">local_shipping</mat-icon> Suppliers
+            </ng-template>
+
+            <div class="tab-content" *ngIf="!selectedSupplier">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">Supplier Directory</div>
+                        <button mat-raised-button color="primary" (click)="toggleSupplierForm()">
+                            <mat-icon>add</mat-icon> Add Supplier
+                        </button>
+                    </div>
+
+                    <!-- Add Form inline -->
+                    <div class="inline-form" *ngIf="showSupplierForm">
+                        <h3>New Supplier Profile</h3>
+                        <form [formGroup]="supplierForm" (ngSubmit)="saveSupplier()">
+                            <div class="form-row">
+                                <mat-form-field appearance="outline"><mat-label>Name</mat-label><input matInput
+                                        formControlName="name"></mat-form-field>
+                                <mat-form-field appearance="outline"><mat-label>Contact Email</mat-label><input matInput
+                                        formControlName="contactEmail"></mat-form-field>
+                            </div>
+                            <div class="form-row">
+                                <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput
+                                        formControlName="phone"></mat-form-field>
+                                <mat-form-field appearance="outline"><mat-label>Address</mat-label><input matInput
+                                        formControlName="address"></mat-form-field>
+                            </div>
+                            <div class="form-actions">
+                                <button mat-button type="button" (click)="toggleSupplierForm()">Cancel</button>
+                                <button mat-raised-button color="primary" type="submit"
+                                    [disabled]="supplierForm.invalid || savingSupplier">
+                                    <mat-spinner *ngIf="savingSupplier" diameter="16"></mat-spinner>
+                                    <span *ngIf="!savingSupplier">Save</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="loading-state" *ngIf="loadingSuppliers"><mat-spinner diameter="40"></mat-spinner></div>
+
+                    <table mat-table [dataSource]="suppliers" *ngIf="!loadingSuppliers" class="enterprise-table">
+                        <ng-container matColumnDef="name">
+                            <th mat-header-cell *matHeaderCellDef>Name</th>
+                            <td mat-cell *matCellDef="let s"><strong>{{ s.name }}</strong></td>
+                        </ng-container>
+                        <ng-container matColumnDef="contactEmail">
+                            <th mat-header-cell *matHeaderCellDef>Contact Email</th>
+                            <td mat-cell *matCellDef="let s">{{ s.contactEmail || '—' }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="phone">
+                            <th mat-header-cell *matHeaderCellDef>Phone</th>
+                            <td mat-cell *matCellDef="let s">{{ s.phone || '—' }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="actions">
+                            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
+                            <td mat-cell *matCellDef="let s" class="text-right">
+                                <button mat-flat-button color="accent" (click)="viewSupplier(s)">View Scorecard</button>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="supplierColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: supplierColumns;"></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Supplier Details (Scorecard) -->
+            <div class="tab-content" *ngIf="selectedSupplier">
+                <div class="details-header">
+                    <button mat-button (click)="closeSupplierView()">
+                        <mat-icon>arrow_back</mat-icon> Directory
+                    </button>
+                    <h2>{{ selectedSupplier.name }}</h2>
+                </div>
+
+                <div class="loading-state" *ngIf="loadingSupplierScorecard"><mat-spinner diameter="40"></mat-spinner>
+                </div>
+
+                <div class="kpi-grid" *ngIf="supplierScorecard">
+                    <div class="kpi-card kpi-blue">
+                        <div class="kpi-icon"><mat-icon>inventory</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Total Purchase Orders</div>
+                            <div class="kpi-value">{{ supplierScorecard.totalPurchaseOrders }}</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-green">
+                        <div class="kpi-icon"><mat-icon>check_circle</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Fulfilled Orders</div>
+                            <div class="kpi-value">{{ supplierScorecard.fulfilledOrders }}</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-amber">
+                        <div class="kpi-icon"><mat-icon>article</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Active Drafts</div>
+                            <div class="kpi-value">{{ supplierScorecard.activeDraftOrders }}</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card"
+                        [ngClass]="supplierScorecard.reliabilityScore >= 80 ? 'kpi-green' : (supplierScorecard.reliabilityScore >= 50 ? 'kpi-amber' : 'kpi-red')">
+                        <div class="kpi-icon"><mat-icon>speed</mat-icon></div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">Reliability Score</div>
+                            <div class="kpi-value">{{ supplierScorecard.reliabilityScore }}%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </mat-tab>
+
+    </mat-tab-group>
+</div>

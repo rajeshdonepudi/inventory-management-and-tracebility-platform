@@ -1,0 +1,239 @@
+<div class="reports-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Reports</h1>
+            <p>Stock movement history and inventory summary by product and location</p>
+        </div>
+    </div>
+
+    <!-- ─── Filter Bar ─────────────────────────────────── -->
+    <div class="filter-card">
+        <form [formGroup]="filterForm" (ngSubmit)="runReport()" class="filter-form">
+            <div class="filter-grid">
+                <div class="field-wrap">
+                    <label>Product ID</label>
+                    <input class="field-input" formControlName="productId" placeholder="Paste GUID…">
+                </div>
+                <div class="field-wrap">
+                    <label>Location ID</label>
+                    <input class="field-input" formControlName="locationId" placeholder="Paste GUID…">
+                </div>
+                <div class="field-wrap">
+                    <label>From Date</label>
+                    <input class="field-input" type="date" formControlName="from">
+                </div>
+                <div class="field-wrap">
+                    <label>To Date</label>
+                    <input class="field-input" type="date" formControlName="to">
+                </div>
+                <button class="btn-primary run-btn" type="submit" [disabled]="loading || filterForm.invalid">
+                    <mat-spinner *ngIf="loading" diameter="14"></mat-spinner>
+                    <mat-icon *ngIf="!loading">play_arrow</mat-icon>
+                    Run Report
+                </button>
+            </div>
+        </form>
+
+        <div class="alert-banner alert-error" *ngIf="error">
+            <mat-icon>error_outline</mat-icon> {{ error }}
+        </div>
+    </div>
+
+    <!-- ─── Summary KPIs ───────────────────────────────── -->
+    <div class="summary-kpis" *ngIf="summaryData">
+        <div class="kpi-mini kpi-green">
+            <mat-icon>trending_up</mat-icon>
+            <div>
+                <div class="km-label">Total Inflow</div>
+                <div class="km-value">{{ summaryData.totalInflow }}</div>
+            </div>
+        </div>
+        <div class="kpi-mini kpi-red">
+            <mat-icon>trending_down</mat-icon>
+            <div>
+                <div class="km-label">Total Outflow</div>
+                <div class="km-value">{{ summaryData.totalOutflow }}</div>
+            </div>
+        </div>
+        <div class="kpi-mini" [class.kpi-green]="summaryData.netChange >= 0"
+            [class.kpi-red]="summaryData.netChange < 0">
+            <mat-icon>swap_vert</mat-icon>
+            <div>
+                <div class="km-label">Net Change</div>
+                <div class="km-value">{{ summaryData.netChange >= 0 ? '+' : '' }}{{ summaryData.netChange }}</div>
+            </div>
+        </div>
+        <div class="kpi-mini kpi-blue">
+            <mat-icon>start</mat-icon>
+            <div>
+                <div class="km-label">Opening Stock</div>
+                <div class="km-value">{{ summaryData.openingStock }}</div>
+            </div>
+        </div>
+        <div class="kpi-mini kpi-blue">
+            <mat-icon>flag</mat-icon>
+            <div>
+                <div class="km-label">Closing Stock</div>
+                <div class="km-value">{{ summaryData.closingStock }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Movement Table ─────────────────────────────── -->
+    <div class="table-card" *ngIf="movementData.length > 0">
+        <div class="table-header">
+            <div class="table-title">
+                <mat-icon>receipt_long</mat-icon>
+                Stock Movement
+                <span class="badge badge-blue">{{ movementData.length }} records</span>
+            </div>
+        </div>
+
+        <table mat-table [dataSource]="movementData" class="movement-table">
+
+            <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>Date</th>
+                <td mat-cell *matCellDef="let r">{{ (r.createdAt | date:'MMM d, y HH:mm') || '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef>Transaction Type</th>
+                <td mat-cell *matCellDef="let r">
+                    <span [class]="getTypeBadge(r.transactionType)">{{ r.transactionType }}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="change">
+                <th mat-header-cell *matHeaderCellDef>Change</th>
+                <td mat-cell *matCellDef="let r">
+                    <span [class.pos]="r.quantityChange > 0" [class.neg]="r.quantityChange < 0">
+                        {{ r.quantityChange > 0 ? '+' : '' }}{{ r.quantityChange }}
+                    </span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="before">
+                <th mat-header-cell *matHeaderCellDef>Before</th>
+                <td mat-cell *matCellDef="let r">{{ r.beforeQuantity }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="after">
+                <th mat-header-cell *matHeaderCellDef>After</th>
+                <td mat-cell *matCellDef="let r">{{ r.afterQuantity }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="source">
+                <th mat-header-cell *matHeaderCellDef>Source</th>
+                <td mat-cell *matCellDef="let r">
+                    <span class="badge badge-grey">{{ r.sourceSystem || '—' }}</span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="reason">
+                <th mat-header-cell *matHeaderCellDef>Reason</th>
+                <td mat-cell *matCellDef="let r">{{ r.reason || '—' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="movementColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: movementColumns;"></tr>
+        </table>
+    </div>
+
+    <!-- ─── Empty State ────────────────────────────────── -->
+    <div class="empty-state" *ngIf="!loading && movementData.length === 0 && !error">
+        <mat-icon>analytics</mat-icon>
+        <p>Enter a Product ID, Location ID, and date range, then click <strong>Run Report</strong>.</p>
+    </div>
+
+    <!-- ─── Inventory Valuation ───────────────────────── -->
+    <div class="valuation-section">
+        <div class="section-header">
+            <mat-icon class="section-icon">account_balance_wallet</mat-icon>
+            <div>
+                <div class="section-title">Inventory Valuation (Weighted Average Cost)</div>
+                <div class="section-sub">Capital tied up in warehouse inventory based on received PO unit costs</div>
+            </div>
+            <button class="btn-refresh" (click)="loadValuation()" [disabled]="valuationLoading" matTooltip="Refresh">
+                <mat-spinner *ngIf="valuationLoading" diameter="16"></mat-spinner>
+                <mat-icon *ngIf="!valuationLoading">refresh</mat-icon>
+            </button>
+        </div>
+
+        @if (valuationError) {
+        <div class="alert-banner alert-error"><mat-icon>error_outline</mat-icon> {{ valuationError }}</div>
+        }
+
+        @if (valuation) {
+        <div class="val-kpi-row">
+            <div class="val-kpi val-kpi-green">
+                <div class="vk-icon"><mat-icon>monetization_on</mat-icon></div>
+                <div>
+                    <div class="vk-value">{{ valuation.grandTotalValue | currency }}</div>
+                    <div class="vk-label">Total Portfolio Value</div>
+                </div>
+            </div>
+            <div class="val-kpi val-kpi-blue">
+                <div class="vk-icon"><mat-icon>category</mat-icon></div>
+                <div>
+                    <div class="vk-value">{{ valuation.totalSkus }}</div>
+                    <div class="vk-label">Distinct SKUs in Stock</div>
+                </div>
+            </div>
+            <div class="val-kpi val-kpi-purple">
+                <div class="vk-icon"><mat-icon>inventory_2</mat-icon></div>
+                <div>
+                    <div class="vk-value">{{ valuation.totalUnits | number }}</div>
+                    <div class="vk-label">Total Units on Hand</div>
+                </div>
+            </div>
+        </div>
+
+        @if (valuation.lines.length > 0) {
+        <div class="table-wrap">
+            <table mat-table [dataSource]="valuation.lines" class="val-table">
+                <ng-container matColumnDef="product">
+                    <th mat-header-cell *matHeaderCellDef>Product</th>
+                    <td mat-cell *matCellDef="let l"><b>{{ l.productName }}</b></td>
+                </ng-container>
+                <ng-container matColumnDef="sku">
+                    <th mat-header-cell *matHeaderCellDef>SKU</th>
+                    <td mat-cell *matCellDef="let l"><span class="mono-tag">{{ l.sku }}</span></td>
+                </ng-container>
+                <ng-container matColumnDef="location">
+                    <th mat-header-cell *matHeaderCellDef>Location</th>
+                    <td mat-cell *matCellDef="let l">{{ l.locationName }}</td>
+                </ng-container>
+                <ng-container matColumnDef="qty">
+                    <th mat-header-cell *matHeaderCellDef>Qty on Hand</th>
+                    <td mat-cell *matCellDef="let l" class="center"><b>{{ l.availableQuantity | number }}</b></td>
+                </ng-container>
+                <ng-container matColumnDef="avgCost">
+                    <th mat-header-cell *matHeaderCellDef>Avg Unit Cost</th>
+                    <td mat-cell *matCellDef="let l" class="mono">
+                        @if (l.averageUnitCost > 0) { {{ l.averageUnitCost | currency }} }
+                        @else { <span class="text-muted">—</span> }
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="totalValue">
+                    <th mat-header-cell *matHeaderCellDef>Line Value</th>
+                    <td mat-cell *matCellDef="let l" class="mono value-cell">
+                        @if (l.totalValue > 0) { <b>{{ l.totalValue | currency }}</b> }
+                        @else { <span class="text-muted">No cost data</span> }
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="valuationColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: valuationColumns;"></tr>
+            </table>
+        </div>
+        } @else {
+        <div class="val-empty">No inventory with stock found. Receive a Purchase Order to see valuation data.</div>
+        }
+        }
+
+        @if (!valuation && valuationLoading) {
+        <div class="val-loading"><mat-spinner diameter="32"></mat-spinner></div>
+        }
+    </div>
+
+</div>

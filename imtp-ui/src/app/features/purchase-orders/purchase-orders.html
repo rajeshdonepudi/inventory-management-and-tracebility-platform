@@ -1,0 +1,302 @@
+<div class="po-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Purchase Orders</h1>
+            <p>Manage suppliers and track incoming stock via purchase orders</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-secondary" (click)="showSupplierForm = !showSupplierForm">
+                <mat-icon>business</mat-icon>
+                {{ showSupplierForm ? 'Close Supplier Form' : 'Add Supplier' }}
+            </button>
+            <button class="btn-primary" (click)="showPoForm = !showPoForm; addLine()">
+                <mat-icon>add_shopping_cart</mat-icon>
+                {{ showPoForm ? 'Close PO Form' : 'New Purchase Order' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- ─── Create Supplier Form ───────────────────────── -->
+    @if (showSupplierForm) {
+    <div class="panel supplier-panel">
+        <div class="panel-header">
+            <mat-icon class="panel-icon supplier-icon">business</mat-icon>
+            <div>
+                <div class="panel-title">New Supplier</div>
+                <div class="panel-sub">Register a new supplier or vendor</div>
+            </div>
+        </div>
+        <form [formGroup]="supplierForm" (ngSubmit)="onCreateSupplier()" class="form-grid-4">
+            <mat-form-field appearance="outline">
+                <mat-label>Supplier Name *</mat-label>
+                <input matInput formControlName="name">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="contactEmail" type="email">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Phone</mat-label>
+                <input matInput formControlName="phone">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Address</mat-label>
+                <input matInput formControlName="address">
+            </mat-form-field>
+            <div class="form-actions">
+                <button class="btn-primary" type="submit" [disabled]="supplierLoading || supplierForm.invalid">
+                    <mat-spinner *ngIf="supplierLoading" diameter="14"></mat-spinner>
+                    <mat-icon *ngIf="!supplierLoading">save</mat-icon>
+                    Save Supplier
+                </button>
+            </div>
+        </form>
+    </div>
+    }
+
+    <!-- ─── Create PO Form ──────────────────────────────── -->
+    @if (showPoForm) {
+    <div class="panel po-form-panel">
+        <div class="panel-header">
+            <mat-icon class="panel-icon po-icon">add_shopping_cart</mat-icon>
+            <div>
+                <div class="panel-title">Create Purchase Order</div>
+                <div class="panel-sub">Add line items for each product you are ordering</div>
+            </div>
+        </div>
+        <form [formGroup]="poForm" (ngSubmit)="onCreatePO()">
+            <div class="form-grid-3 mb-12">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Supplier *</mat-label>
+                    <mat-select formControlName="supplierId">
+                        @for (s of suppliers; track s.id) {
+                        <mat-option [value]="s.id">{{ s.name }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Expected Delivery Date</mat-label>
+                    <input matInput type="date" formControlName="expectedDeliveryDate">
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Notes</mat-label>
+                    <input matInput formControlName="notes">
+                </mat-form-field>
+            </div>
+
+            <!-- Line Items -->
+            <div class="lines-section">
+                <div class="lines-header">
+                    <span class="lines-title">Line Items</span>
+                    <button type="button" class="btn-ghost" (click)="addLine()">
+                        <mat-icon>add</mat-icon> Add Line
+                    </button>
+                </div>
+
+                @if (lines.length === 0) {
+                <div class="empty-lines">Click "Add Line" to add products to this order</div>
+                }
+
+                <div formArrayName="lines">
+                    @for (line of lines.controls; track $index) {
+                    <div class="line-item" [formGroupName]="$index">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Product</mat-label>
+                            <mat-select formControlName="productId">
+                                @for (p of products; track p.id) {
+                                <mat-option [value]="p.id">{{ p.name }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline">
+                            <mat-label>Receive to Location</mat-label>
+                            <mat-select formControlName="locationId">
+                                @for (l of locations; track l.id) {
+                                <mat-option [value]="l.id">{{ l.name }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline">
+                            <mat-label>Qty</mat-label>
+                            <input matInput type="number" formControlName="orderedQuantity" min="1">
+                        </mat-form-field>
+                        <mat-form-field appearance="outline">
+                            <mat-label>Unit Cost ($)</mat-label>
+                            <input matInput type="number" formControlName="unitCost" min="0" step="0.01">
+                        </mat-form-field>
+                        <mat-form-field appearance="outline">
+                            <mat-label>Notes</mat-label>
+                            <input matInput formControlName="notes">
+                        </mat-form-field>
+                        <button type="button" class="remove-line-btn" (click)="removeLine($index)"
+                            matTooltip="Remove line">
+                            <mat-icon>delete_outline</mat-icon>
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn-primary" type="submit"
+                    [disabled]="poLoading || poForm.invalid || lines.length === 0">
+                    <mat-spinner *ngIf="poLoading" diameter="14"></mat-spinner>
+                    <mat-icon *ngIf="!poLoading">send</mat-icon>
+                    Create Purchase Order
+                </button>
+            </div>
+        </form>
+    </div>
+    }
+
+    <!-- ─── Suppliers quick list ───────────────────────── -->
+    <div class="two-col-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <mat-icon class="panel-icon supplier-icon">business</mat-icon>
+                <div>
+                    <div class="panel-title">Suppliers</div>
+                    <div class="panel-sub">{{ suppliers.length }} registered</div>
+                </div>
+            </div>
+            @if (suppliers.length === 0) {
+            <div class="empty-state">No suppliers yet. Add one above.</div>
+            } @else {
+            <div class="supplier-list">
+                @for (s of suppliers; track s.id) {
+                <div class="supplier-row">
+                    <div class="supplier-avatar">{{ s.name.charAt(0).toUpperCase() }}</div>
+                    <div class="supplier-info">
+                        <div class="supplier-name">{{ s.name }}</div>
+                        <div class="supplier-meta">{{ s.contactEmail || s.phone || 'No contact info' }}</div>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+
+        <!-- ─── PO Stats ────────────────────────────────── -->
+        <div class="panel">
+            <div class="panel-header">
+                <mat-icon class="panel-icon po-icon">receipt_long</mat-icon>
+                <div>
+                    <div class="panel-title">PO Summary</div>
+                    <div class="panel-sub">Overview of all orders</div>
+                </div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-num">{{ purchaseOrders.length }}</div>
+                    <div class="stat-label">Total POs</div>
+                </div>
+                <div class="stat-card stat-amber">
+                    <div class="stat-num">{{ purchaseOrders | statusCount:'Draft' }}</div>
+                    <div class="stat-label">Draft</div>
+                </div>
+                <div class="stat-card stat-green">
+                    <div class="stat-num">{{ purchaseOrders | statusCount:'Received' }}</div>
+                    <div class="stat-label">Received</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Purchase Orders Table ──────────────────────── -->
+    <div class="panel">
+        <div class="panel-header">
+            <mat-icon class="panel-icon po-icon">receipt_long</mat-icon>
+            <div>
+                <div class="panel-title">All Purchase Orders</div>
+                <div class="panel-sub">Click a row to see line items</div>
+            </div>
+        </div>
+        @if (purchaseOrders.length === 0) {
+        <div class="empty-state">No purchase orders yet. Create one above.</div>
+        } @else {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Supplier</th>
+                        <th>Status</th>
+                        <th>Lines</th>
+                        <th>Total Cost</th>
+                        <th>Expected Delivery</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (po of purchaseOrders; track po.id) {
+                    <tr class="po-row" [class.expanded]="expandedPoId === po.id" (click)="toggleExpand(po.id)">
+                        <td class="expand-cell">
+                            <mat-icon class="expand-icon">{{ expandedPoId === po.id ? 'expand_less' : 'expand_more'
+                                }}</mat-icon>
+                        </td>
+                        <td class="supplier-cell"><b>{{ po.supplierName }}</b></td>
+                        <td><span [class]="getStatusClass(po.status)">{{ po.status }}</span></td>
+                        <td class="center">{{ po.lines.length }}</td>
+                        <td class="mono">{{ totalCost(po) | currency }}</td>
+                        <td>{{ po.expectedDeliveryDate ? (po.expectedDeliveryDate | date:'mediumDate') : '—' }}</td>
+                        <td class="muted">{{ po.createdAt | date:'MMM d, y' }}</td>
+                        <td class="actions-cell" (click)="$event.stopPropagation()">
+                            @if (po.status === 'Draft') {
+                            <button class="receive-btn" (click)="receivePO(po)" [disabled]="receivingId === po.id"
+                                matTooltip="Receive stock from this PO">
+                                <mat-spinner *ngIf="receivingId === po.id" diameter="14"></mat-spinner>
+                                <mat-icon *ngIf="receivingId !== po.id">move_to_inbox</mat-icon>
+                                Receive
+                            </button>
+                            } @else if (po.status === 'Received') {
+                            <span class="received-label"><mat-icon>check_circle</mat-icon> Received</span>
+                            }
+                        </td>
+                    </tr>
+                    @if (expandedPoId === po.id) {
+                    <tr class="detail-row">
+                        <td colspan="8">
+                            <div class="detail-panel">
+                                <table class="inner-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>SKU</th>
+                                            <th>Location</th>
+                                            <th>Ordered</th>
+                                            <th>Received</th>
+                                            <th>Unit Cost</th>
+                                            <th>Line Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (l of po.lines; track l.id) {
+                                        <tr>
+                                            <td>{{ l.productName }}</td>
+                                            <td class="mono-tag">{{ l.sku }}</td>
+                                            <td>{{ l.locationName }}</td>
+                                            <td class="center">{{ l.orderedQuantity }}</td>
+                                            <td class="center"
+                                                [class.qty-green]="l.receivedQuantity === l.orderedQuantity">{{
+                                                l.receivedQuantity }}</td>
+                                            <td class="mono">{{ l.unitCost | currency }}</td>
+                                            <td class="mono"><b>{{ (l.orderedQuantity * l.unitCost) | currency }}</b>
+                                            </td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+
+</div>

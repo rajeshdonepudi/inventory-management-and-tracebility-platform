@@ -1,0 +1,20 @@
+<div class="scanner-dialog">
+    <div class="dialog-header">
+        <div class="title">
+            <mat-icon>qr_code_scanner</mat-icon>
+            <h2>Device Scanner</h2>
+        </div>
+        <button class="close-btn" (click)="closeDialog()"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <div class="dialog-content">
+        <div class="scanner-container">
+            <div id="qr-reader" class="qr-reader"></div>
+        </div>
+
+        <div class="scanner-help">
+            <mat-icon>info</mat-icon>
+            <p>Scan a product barcode or QR code to instantly load its details into the dashboard.</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,101 @@
+.page-container {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        margin: 4px 0 0;
+        font-size: 14px;
+    }
+}
+
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 24px;
+}
+
+.help-card {
+    background: var(--surface-card);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+
+    mat-card-header {
+        margin-bottom: 16px;
+    }
+
+    .card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+
+        mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+        }
+
+        &.sales-icon {
+            background: rgba(0, 191, 165, 0.1);
+            color: #00bfa5;
+        }
+
+        &.approvals-icon {
+            background: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+
+        &.history-icon {
+            background: rgba(33, 150, 243, 0.1);
+            color: #2196f3;
+        }
+
+        &.ai-icon {
+            background: rgba(156, 39, 176, 0.1);
+            color: #9c27b0;
+        }
+    }
+
+    p {
+        color: var(--text-secondary);
+        line-height: 1.5;
+        margin-bottom: 16px;
+    }
+
+    mat-accordion {
+        mat-expansion-panel {
+            background: transparent;
+            box-shadow: none;
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+
+            ul {
+                color: var(--text-secondary);
+                font-size: 13px;
+                margin-top: 8px;
+
+                li {
+                    margin-bottom: 4px;
+                }
+            }
+        }
+    }
+}

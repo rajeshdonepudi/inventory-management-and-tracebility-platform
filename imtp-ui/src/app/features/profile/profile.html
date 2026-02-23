@@ -1,0 +1,171 @@
+<div class="profile-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1>My Profile</h1>
+            <p>Manage your account information and security settings</p>
+        </div>
+    </div>
+
+    <!-- Profile Identity Card -->
+    <div class="identity-card">
+        <div class="avatar">{{ initials }}</div>
+        <div class="identity-info">
+            <h2 class="full-name">{{ user?.firstName }} {{ user?.lastName }}</h2>
+            <p class="email">
+                <mat-icon>alternate_email</mat-icon>
+                {{ user?.email }}
+            </p>
+            <span class="badge badge-blue role-badge">
+                <mat-icon style="font-size:12px;width:12px;height:12px;">verified_user</mat-icon>
+                Member
+            </span>
+        </div>
+    </div>
+
+    <div class="cards-grid">
+
+        <!-- ── Edit Profile ── -->
+        <mat-card class="section-card">
+            <mat-card-header>
+                <div class="card-title-row">
+                    <div class="card-icon-wrap blue">
+                        <mat-icon>person_outline</mat-icon>
+                    </div>
+                    <div>
+                        <mat-card-title>Edit Profile</mat-card-title>
+                        <mat-card-subtitle>Update your name</mat-card-subtitle>
+                    </div>
+                </div>
+            </mat-card-header>
+
+            <mat-card-content>
+                <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>First Name</mat-label>
+                        <mat-icon matPrefix>badge</mat-icon>
+                        <input matInput formControlName="firstName" placeholder="First name" />
+                        @if (profileForm.get('firstName')?.hasError('required') &&
+                        profileForm.get('firstName')?.touched) {
+                        <mat-error>First name is required</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Last Name</mat-label>
+                        <mat-icon matPrefix>badge</mat-icon>
+                        <input matInput formControlName="lastName" placeholder="Last name" />
+                        @if (profileForm.get('lastName')?.hasError('required') && profileForm.get('lastName')?.touched)
+                        {
+                        <mat-error>Last name is required</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Email Address</mat-label>
+                        <mat-icon matPrefix>alternate_email</mat-icon>
+                        <input matInput [value]="user?.email" disabled />
+                        <mat-hint>Email cannot be changed</mat-hint>
+                    </mat-form-field>
+
+                    <button mat-raised-button class="save-btn" type="submit"
+                        [disabled]="profileForm.invalid || profileLoading">
+                        @if (profileLoading) {
+                        <mat-spinner diameter="18"></mat-spinner>
+                        } @else {
+                        <mat-icon>save</mat-icon>
+                        }
+                        Save Changes
+                    </button>
+                </form>
+            </mat-card-content>
+        </mat-card>
+
+        <!-- ── Change Password ── -->
+        <mat-card class="section-card">
+            <mat-card-header>
+                <div class="card-title-row">
+                    <div class="card-icon-wrap amber">
+                        <mat-icon>lock_outline</mat-icon>
+                    </div>
+                    <div>
+                        <mat-card-title>Change Password</mat-card-title>
+                        <mat-card-subtitle>Keep your account secure</mat-card-subtitle>
+                    </div>
+                </div>
+            </mat-card-header>
+
+            <mat-card-content>
+                <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="profile-form">
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Current Password</mat-label>
+                        <mat-icon matPrefix>lock</mat-icon>
+                        <input matInput [type]="hideCurrentPwd ? 'password' : 'text'"
+                            formControlName="currentPassword" />
+                        <button mat-icon-button matSuffix type="button" (click)="hideCurrentPwd = !hideCurrentPwd">
+                            <mat-icon>{{ hideCurrentPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                        @if (passwordForm.get('currentPassword')?.hasError('required') &&
+                        passwordForm.get('currentPassword')?.touched) {
+                        <mat-error>Current password is required</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>New Password</mat-label>
+                        <mat-icon matPrefix>lock_open</mat-icon>
+                        <input matInput [type]="hideNewPwd ? 'password' : 'text'" formControlName="newPassword" />
+                        <button mat-icon-button matSuffix type="button" (click)="hideNewPwd = !hideNewPwd">
+                            <mat-icon>{{ hideNewPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                        @if (passwordForm.get('newPassword')?.hasError('minlength')) {
+                        <mat-error>At least 6 characters required</mat-error>
+                        }
+                        @if (passwordForm.get('newPassword')?.hasError('pattern')) {
+                        <mat-error>Must include uppercase, lowercase, number &amp; special character</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Confirm New Password</mat-label>
+                        <mat-icon matPrefix>lock_open</mat-icon>
+                        <input matInput [type]="hideConfirmPwd ? 'password' : 'text'"
+                            formControlName="confirmPassword" />
+                        <button mat-icon-button matSuffix type="button" (click)="hideConfirmPwd = !hideConfirmPwd">
+                            <mat-icon>{{ hideConfirmPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                        @if (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched)
+                        {
+                        <mat-error>Passwords do not match</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <div class="pwd-requirements">
+                        <p><mat-icon class="req-icon">info_outline</mat-icon> Password requirements:</p>
+                        <ul>
+                            <li>Minimum 6 characters</li>
+                            <li>At least one uppercase letter (A–Z)</li>
+                            <li>At least one lowercase letter (a–z)</li>
+                            <li>At least one digit (0–9)</li>
+                            <li>At least one special character (@$!%*?&amp;)</li>
+                        </ul>
+                    </div>
+
+                    <button mat-raised-button class="save-btn amber-btn" type="submit"
+                        [disabled]="passwordForm.invalid || passwordLoading">
+                        @if (passwordLoading) {
+                        <mat-spinner diameter="18"></mat-spinner>
+                        } @else {
+                        <mat-icon>shield</mat-icon>
+                        }
+                        Update Password
+                    </button>
+                </form>
+            </mat-card-content>
+        </mat-card>
+
+    </div>
+</div>

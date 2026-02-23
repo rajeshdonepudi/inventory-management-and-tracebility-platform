@@ -1,0 +1,191 @@
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #0f172a;
+    /* Tailwind slate-900 */
+    position: relative;
+    overflow: hidden;
+}
+
+.login-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+    z-index: 0;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 480px;
+    z-index: 1;
+    padding: 2rem;
+    background-color: #1e293b;
+    /* Tailwind slate-800 */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+
+    color: #e2e8f0;
+}
+
+.logo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 2rem;
+
+    .app-icon {
+        font-size: 48px;
+        height: 48px;
+        width: 48px;
+        color: #a78bfa;
+        /* Violet accent for register */
+        margin-bottom: 1rem;
+        filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.4));
+    }
+
+    mat-card-title {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: #f8fafc;
+    }
+
+    mat-card-subtitle {
+        font-size: 14px;
+        color: #94a3b8;
+        margin-top: 0.5rem;
+    }
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.name-row {
+    display: flex;
+    gap: 1rem;
+
+    .half-width {
+        flex: 1;
+    }
+}
+
+.error-alert,
+.success-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 14px;
+
+    mat-icon {
+        font-size: 20px;
+        height: 20px;
+        width: 20px;
+    }
+}
+
+.error-alert {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+
+.success-alert {
+    background-color: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #86efac;
+}
+
+.submit-btn {
+    height: 48px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    border-radius: 8px;
+    margin-top: 1rem;
+    transition: all 0.2s ease-in-out;
+
+    &.register-btn {
+        background-color: #a78bfa !important; // Violet for register
+        color: #0f172a !important;
+
+        &:hover:not(:disabled) {
+            background-color: #c4b5fd !important;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(167, 139, 250, 0.4);
+        }
+    }
+
+    &:disabled {
+        background-color: #475569 !important;
+        color: #94a3b8 !important;
+    }
+
+    mat-spinner {
+        margin: 0 auto;
+    }
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 14px;
+    color: #94a3b8;
+
+    a {
+        color: #a78bfa;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+
+        &:hover {
+            color: #c4b5fd;
+            text-decoration: underline;
+        }
+    }
+}
+
+/* Material form field overrides for dark mode aesthetic */
+::ng-deep {
+    app-register .mat-mdc-text-field-wrapper {
+        background-color: #0f172a !important;
+    }
+
+    app-register .mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__leading,
+    app-register .mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__notch,
+    app-register .mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__trailing {
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    app-register .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-text-field__input {
+        color: #f8fafc !important;
+    }
+
+    app-register .mat-mdc-form-field-icon-prefix,
+    app-register .mat-mdc-form-field-icon-suffix {
+        color: #94a3b8;
+    }
+
+    app-register .mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused .mdc-notched-outline__leading,
+    app-register .mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused .mdc-notched-outline__notch,
+    app-register .mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused .mdc-notched-outline__trailing {
+        border-color: #a78bfa !important;
+    }
+
+    app-register .mat-mdc-form-field.mat-focused .mat-mdc-form-field-icon-prefix,
+    app-register .mat-mdc-form-field.mat-focused .mat-mdc-form-field-icon-suffix {
+        color: #a78bfa;
+    }
+}

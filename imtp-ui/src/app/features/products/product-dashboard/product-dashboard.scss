@@ -1,0 +1,340 @@
+.dashboard-container {
+    padding: 0;
+    margin-top: -12px; // Pull up slightly to reduce gap from tabs
+}
+
+/* ── KPI Cards ── */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+
+    @media (min-width: 640px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1024px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.kpi-card {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+            font-size: 28px;
+            width: 28px;
+            height: 28px;
+        }
+    }
+
+    .kpi-body {
+        flex: 1;
+
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    // Color Variations
+    &.kpi-blue {
+        .kpi-icon {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+    }
+
+    &.kpi-cyan {
+        .kpi-icon {
+            background-color: rgba(6, 182, 212, 0.15);
+            color: #22d3ee;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+    }
+
+    &.kpi-purple {
+        .kpi-icon {
+            background-color: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+    }
+
+    &.kpi-red {
+        border-color: rgba(244, 63, 94, 0.3);
+        background-color: rgba(244, 63, 94, 0.05);
+
+        .kpi-icon {
+            background-color: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+    }
+
+    &.kpi-green {
+        .kpi-icon {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+    }
+}
+
+
+/* ── Content Grid ── */
+.border-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.5rem;
+
+    @media (min-width: 1024px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.panel {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .panel-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: rgba(15, 23, 42, 0.3);
+
+        .panel-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    }
+
+    .panel-body {
+        padding: 0;
+        min-height: 250px;
+        position: relative;
+    }
+}
+
+/* ── States ── */
+.loading-state,
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 250px;
+    padding: 2rem;
+    text-align: center;
+    color: #94a3b8;
+
+    mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    p {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+}
+
+/* ── Tables ── */
+.data-table {
+    width: 100%;
+    background: transparent !important;
+
+    .mat-mdc-header-cell {
+        background-color: rgba(15, 23, 42, 0.3);
+        color: #94a3b8;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #334155;
+        padding: 0.75rem 1rem;
+    }
+
+    .mat-mdc-cell {
+        color: #cbd5e1;
+        border-bottom: 1px solid #334155;
+        padding: 0.75rem 1rem;
+    }
+
+    .mat-mdc-row:last-child .mat-mdc-cell {
+        border-bottom: none;
+    }
+
+    .mat-mdc-row:hover {
+        background-color: rgba(255, 255, 255, 0.02);
+    }
+}
+
+.alert-list-wrapper {
+    max-height: 400px;
+    overflow-y: auto;
+
+    /* Scrollbar styling */
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+    }
+}
+
+.alert-table {
+    .alert-row {
+        background-color: rgba(244, 63, 94, 0.05);
+
+        &:hover {
+            background-color: rgba(244, 63, 94, 0.1);
+        }
+    }
+}
+
+
+/* ── Utilities ── */
+.text-xs {
+    font-size: 0.75rem;
+}
+
+.text-sm {
+    font-size: 0.875rem;
+}
+
+.text-muted {
+    color: #94a3b8;
+}
+
+.font-medium {
+    font-weight: 500;
+}
+
+.font-bold {
+    font-weight: 700;
+}
+
+.font-mono {
+    font-family: monospace;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-amber {
+    color: #fbbf24;
+}
+
+.text-emerald {
+    color: #34d399;
+}
+
+.text-rose {
+    color: #fb7185;
+}
+
+.mono-tag {
+    background-color: #0f172a;
+    color: #94a3b8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #334155;
+    font-size: 0.75rem;
+    font-family: monospace;
+}
+
+.product-name {
+    font-weight: 500;
+    color: #e2e8f0;
+    margin-bottom: 2px;
+}
+
+.rank-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background-color: #334155;
+    color: #cbd5e1;
+
+    &.rank-1 {
+        background-color: #fbbf24;
+        color: #78350f;
+    }
+
+    // Gold
+    &.rank-2 {
+        background-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    // Silver
+    &.rank-3 {
+        background-color: #b45309;
+        color: #fef3c7;
+    }
+
+    // Bronze
+}

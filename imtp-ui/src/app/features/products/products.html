@@ -1,0 +1,359 @@
+<div class="products-page">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1>Products & Locations</h1>
+            <p>Manage your product catalog, warehouse locations, and financial dashboard</p>
+        </div>
+    </div>
+
+    <!-- Info banner -->
+    <div class="alert-banner alert-info" style="margin-bottom: 24px;">
+        <mat-icon>info_outline</mat-icon>
+        <span>Copy a <strong>Product ID</strong> and a <strong>Location ID</strong>, then paste them into the
+            Dashboard or Inventory pages to add or manage stock.</span>
+    </div>
+
+    <mat-tab-group class="modern-tabs" animationDuration="0ms">
+
+        <!-- ── Tab 1: Dashboard ─────────────────────────────────────────── -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon text-amber">dashboard</mat-icon>
+                Dashboard
+            </ng-template>
+            <div class="tab-content" style="padding-top: 24px;">
+                <app-product-dashboard></app-product-dashboard>
+            </div>
+        </mat-tab>
+
+        <!-- ── Tab 2: Products ─────────────────────────────────────────── -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon text-blue">inventory_2</mat-icon>
+                Catalog ({{ products.length }})
+            </ng-template>
+            <div class="tab-content standalone-section">
+                <!-- Products -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <div class="section-icon blue"><mat-icon>inventory_2</mat-icon></div>
+                            <div>
+                                <h2>Products</h2>
+                                <p>{{ products.length }} product{{ products.length !== 1 ? 's' : '' }}</p>
+                            </div>
+                        </div>
+                        <div class="header-actions">
+                            @if (selection.selected.length > 0) {
+                            <button mat-flat-button class="delete-btn red-btn" (click)="bulkDeleteProducts()">
+                                <mat-icon>delete</mat-icon>
+                                Delete Selected ({{ selection.selected.length }})
+                            </button>
+                            }
+                            <button mat-raised-button class="add-btn blue-btn"
+                                (click)="showProductForm = !showProductForm">
+                                <mat-icon>{{ showProductForm ? 'close' : 'add' }}</mat-icon>
+                                {{ showProductForm ? 'Cancel' : 'New Product' }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Create Product Form -->
+                    @if (showProductForm) {
+                    <div class="create-form">
+                        <form [formGroup]="productForm" (ngSubmit)="createProduct()">
+                            <div class="form-row">
+                                <mat-form-field appearance="outline" class="flex1">
+                                    <mat-label>Product Name</mat-label>
+                                    <input matInput formControlName="name" placeholder="e.g. Widget A" />
+                                </mat-form-field>
+                                <mat-form-field appearance="outline" class="flex1">
+                                    <mat-label>SKU</mat-label>
+                                    <input matInput formControlName="sku" placeholder="e.g. WGT-001" />
+                                </mat-form-field>
+                                <mat-form-field appearance="outline" class="flex1">
+                                    <mat-label>Barcode (optional)</mat-label>
+                                    <input matInput formControlName="barcode" placeholder="e.g. 1234567890" />
+                                </mat-form-field>
+                                <mat-form-field appearance="outline" class="flex1">
+                                    <mat-label>Category (optional)</mat-label>
+                                    <mat-select formControlName="categoryId">
+                                        <mat-option [value]="null">None</mat-option>
+                                        @for (cat of categories; track cat.id) {
+                                        <mat-option [value]="cat.id">
+                                            <span class="cat-dot" [style.background]="cat.colorHex ?? '#64748b'"></span>
+                                            {{ cat.name }}
+                                        </mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                                <button mat-raised-button class="save-btn blue-btn" type="submit"
+                                    [disabled]="productForm.invalid || productSaving">
+                                    @if (productSaving) { <mat-spinner diameter="16"></mat-spinner> } @else {
+                                    <mat-icon>save</mat-icon> }
+                                    Create
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    }
+
+                    <!-- Products Table -->
+                    @if (productsLoading) {
+                    <div class="loading-row"><mat-spinner diameter="28"></mat-spinner></div>
+                    } @else if (products.length === 0) {
+                    <div class="empty-state">
+                        <mat-icon>inventory</mat-icon>
+                        <p>No products yet. Create one to get started.</p>
+                    </div>
+                    } @else {
+                    <table mat-table [dataSource]="products" class="data-table">
+                        <!-- Checkbox Column -->
+                        <ng-container matColumnDef="select">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <mat-checkbox (change)="$event ? masterToggle() : null"
+                                    [checked]="selection.hasValue() && isAllSelected()"
+                                    [indeterminate]="selection.hasValue() && !isAllSelected()">
+                                </mat-checkbox>
+                            </th>
+                            <td mat-cell *matCellDef="let row">
+                                <mat-checkbox (click)="$event.stopPropagation()"
+                                    (change)="$event ? selection.toggle(row) : null"
+                                    [checked]="selection.isSelected(row)">
+                                </mat-checkbox>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="name">
+                            <th mat-header-cell *matHeaderCellDef>Name</th>
+                            <td mat-cell *matCellDef="let p">{{ p.name }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="sku">
+                            <th mat-header-cell *matHeaderCellDef>SKU</th>
+                            <td mat-cell *matCellDef="let p"><span class="mono-tag">{{ p.sku }}</span></td>
+                        </ng-container>
+                        <ng-container matColumnDef="barcode">
+                            <th mat-header-cell *matHeaderCellDef>Barcode</th>
+                            <td mat-cell *matCellDef="let p">{{ p.barcode || '—' }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="category">
+                            <th mat-header-cell *matHeaderCellDef>Category</th>
+                            <td mat-cell *matCellDef="let p">
+                                @if (p.categoryId) {
+                                <span class="cat-badge" [style.background]="getCategoryColor(p.categoryId) + '22'"
+                                    [style.color]="getCategoryColor(p.categoryId)"
+                                    [style.border-color]="getCategoryColor(p.categoryId) + '55'">
+                                    {{ getCategoryName(p.categoryId) }}
+                                </span>
+                                } @else {
+                                <span class="text-muted">—</span>
+                                }
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef>Status</th>
+                            <td mat-cell *matCellDef="let p">
+                                <span [class]="p.isActive ? 'badge badge-green' : 'badge badge-grey'">
+                                    {{ p.isActive ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="id">
+                            <th mat-header-cell *matHeaderCellDef>Product ID</th>
+                            <td mat-cell *matCellDef="let p">
+                                <div class="id-cell">
+                                    <span class="id-text">{{ p.id | slice:0:8 }}…</span>
+                                    <button mat-icon-button class="copy-btn" [matTooltip]="p.id"
+                                        (click)="copyId(p.id, p.name)">
+                                        <mat-icon>content_copy</mat-icon>
+                                    </button>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- Action Column -->
+                        <ng-container matColumnDef="actions">
+                            <th mat-header-cell *matHeaderCellDef></th>
+                            <td mat-cell *matCellDef="let p">
+                                <div class="action-cell">
+                                    <button mat-icon-button color="warn" matTooltip="Delete Product"
+                                        (click)="deleteProduct(p)">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="productColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: productColumns;"></tr>
+                    </table>
+                    }
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- ── Tab 3: Locations ─────────────────────────────────────────── -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon text-cyan">warehouse</mat-icon>
+                Locations ({{ locations.length }})
+            </ng-template>
+            <div class="tab-content standalone-section">
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <div class="section-icon cyan"><mat-icon>warehouse</mat-icon></div>
+                            <div>
+                                <h2>Locations</h2>
+                                <p>{{ locations.length }} location{{ locations.length !== 1 ? 's' : '' }}</p>
+                            </div>
+                        </div>
+                        <button mat-raised-button class="add-btn cyan-btn"
+                            (click)="showLocationForm = !showLocationForm">
+                            <mat-icon>{{ showLocationForm ? 'close' : 'add' }}</mat-icon>
+                            {{ showLocationForm ? 'Cancel' : 'New Location' }}
+                        </button>
+                    </div>
+
+                    <!-- Create Location Form -->
+                    @if (showLocationForm) {
+                    <div class="create-form">
+                        <form [formGroup]="locationForm" (ngSubmit)="createLocation()">
+                            <div class="form-row">
+                                <mat-form-field appearance="outline" class="flex1">
+                                    <mat-label>Location Name</mat-label>
+                                    <input matInput formControlName="name" placeholder="e.g. Warehouse A" />
+                                </mat-form-field>
+                                <mat-form-field appearance="outline" class="flex1">
+                                    <mat-label>Code</mat-label>
+                                    <input matInput formControlName="code" placeholder="e.g. WH-A" />
+                                </mat-form-field>
+                                <button mat-raised-button class="save-btn cyan-btn" type="submit"
+                                    [disabled]="locationForm.invalid || locationSaving">
+                                    @if (locationSaving) { <mat-spinner diameter="16"></mat-spinner> } @else {
+                                    <mat-icon>save</mat-icon> }
+                                    Create
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    }
+
+                    <!-- Locations Table -->
+                    @if (locationsLoading) {
+                    <div class="loading-row"><mat-spinner diameter="28"></mat-spinner></div>
+                    } @else if (locations.length === 0) {
+                    <div class="empty-state">
+                        <mat-icon>warehouse</mat-icon>
+                        <p>No locations yet. Create one to get started.</p>
+                    </div>
+                    } @else {
+                    <table mat-table [dataSource]="locations" class="data-table">
+                        <ng-container matColumnDef="name">
+                            <th mat-header-cell *matHeaderCellDef>Name</th>
+                            <td mat-cell *matCellDef="let l">{{ l.name }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="code">
+                            <th mat-header-cell *matHeaderCellDef>Code</th>
+                            <td mat-cell *matCellDef="let l"><span class="mono-tag">{{ l.code }}</span></td>
+                        </ng-container>
+                        <ng-container matColumnDef="id">
+                            <th mat-header-cell *matHeaderCellDef>Location ID</th>
+                            <td mat-cell *matCellDef="let l">
+                                <div class="id-cell">
+                                    <span class="id-text">{{ l.id | slice:0:8 }}…</span>
+                                    <button mat-icon-button class="copy-btn" [matTooltip]="l.id"
+                                        (click)="copyId(l.id, l.name)">
+                                        <mat-icon>content_copy</mat-icon>
+                                    </button>
+                                </div>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="locationColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: locationColumns;"></tr>
+                    </table>
+                    }
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- ── Tab 4: Categories ─────────────────────────────────────────── -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <mat-icon class="tab-icon text-purple">sell</mat-icon>
+                Categories ({{ categories.length }})
+            </ng-template>
+            <div class="tab-content standalone-section">
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <div class="section-icon purple"><mat-icon>sell</mat-icon></div>
+                            <div>
+                                <h2>Categories</h2>
+                                <p>{{ categories.length }} categor{{ categories.length !== 1 ? 'ies' : 'y' }}</p>
+                            </div>
+                        </div>
+                        <button mat-raised-button class="add-btn purple-btn"
+                            (click)="showCategoryForm = !showCategoryForm">
+                            <mat-icon>{{ showCategoryForm ? 'close' : 'add' }}</mat-icon>
+                            {{ showCategoryForm ? 'Cancel' : 'New Category' }}
+                        </button>
+                    </div>
+
+                    @if (showCategoryForm) {
+                    <div class="create-form">
+                        <form [formGroup]="categoryForm" (ngSubmit)="createCategory()">
+                            <div class="form-row">
+                                <mat-form-field appearance="outline" class="flex1">
+                                    <mat-label>Category Name *</mat-label>
+                                    <input matInput formControlName="name" placeholder="e.g. Electronics">
+                                </mat-form-field>
+                                <mat-form-field appearance="outline" class="flex2">
+                                    <mat-label>Description</mat-label>
+                                    <input matInput formControlName="description" placeholder="Optional description">
+                                </mat-form-field>
+                                <div class="color-field">
+                                    <label class="color-label">Badge Color</label>
+                                    <input type="color" formControlName="colorHex" class="color-input">
+                                </div>
+                                <button mat-raised-button class="save-btn purple-btn" type="submit"
+                                    [disabled]="categoryForm.invalid || categorySaving">
+                                    @if (categorySaving) { <mat-spinner diameter="16"></mat-spinner> } @else {
+                                    <mat-icon>save</mat-icon> }
+                                    Create
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    }
+
+                    @if (categoriesLoading) {
+                    <div class="loading-row"><mat-spinner diameter="28"></mat-spinner></div>
+                    } @else if (categories.length === 0) {
+                    <div class="empty-state">
+                        <mat-icon>sell</mat-icon>
+                        <p>No categories yet. Create one to tag your products.</p>
+                    </div>
+                    } @else {
+                    <div class="category-cards">
+                        @for (cat of categories; track cat.id) {
+                        <div class="cat-card" [style.border-color]="(cat.colorHex ?? '#64748b') + '55'">
+                            <div class="cat-color-dot" [style.background]="cat.colorHex ?? '#64748b'"></div>
+                            <div class="cat-info">
+                                <div class="cat-name">{{ cat.name }}</div>
+                                @if (cat.description) { <div class="cat-desc">{{ cat.description }}</div> }
+                            </div>
+                            <span class="cat-count">{{ cat.productCount }} products</span>
+                        </div>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+        </mat-tab>
+
+    </mat-tab-group>
+
+</div>

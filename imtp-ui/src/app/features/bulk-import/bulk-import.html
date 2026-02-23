@@ -1,0 +1,140 @@
+<div class="bulk-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Bulk Import</h1>
+            <p>Add or deduct stock for multiple product-location pairs in a single batch operation</p>
+        </div>
+    </div>
+
+    <div class="bulk-grid">
+
+        <!-- ── Row Builder ─────────────────────────────────────── -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon blue"><mat-icon>add_box</mat-icon></div>
+                    <div>
+                        <h2>Add Items</h2>
+                        <p>Build your batch row by row</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-area">
+                <form [formGroup]="rowForm" (ngSubmit)="addRow()">
+                    <div class="form-row">
+                        <mat-form-field appearance="outline" class="flex2">
+                            <mat-label>Product ID</mat-label>
+                            <input matInput formControlName="productId" placeholder="GUID" />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="flex2">
+                            <mat-label>Location ID</mat-label>
+                            <input matInput formControlName="locationId" placeholder="GUID" />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="flex1">
+                            <mat-label>Qty</mat-label>
+                            <input matInput type="number" formControlName="quantity" min="1" />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" class="flex1">
+                            <mat-label>Operation</mat-label>
+                            <mat-select formControlName="operation">
+                                <mat-option [value]="1">Add</mat-option>
+                                <mat-option [value]="2">Deduct</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                        <button mat-raised-button class="add-row-btn" type="submit" [disabled]="rowForm.invalid">
+                            <mat-icon>add</mat-icon> Add Row
+                        </button>
+                    </div>
+                </form>
+
+                <!-- JSON Paste -->
+                <div class="json-area">
+                    <p class="section-label">Or paste JSON array</p>
+                    <textarea [(ngModel)]="jsonInput" rows="4"
+                        placeholder='[{"productId":"...","locationId":"...","quantity":10,"operation":1}]'></textarea>
+                    @if (jsonError) { <p class="json-error">{{ jsonError }}</p> }
+                    <button mat-stroked-button class="load-json-btn" (click)="loadJson()"
+                        [disabled]="!jsonInput.trim()">
+                        <mat-icon>data_object</mat-icon> Load JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Batch Preview ───────────────────────────────────── -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon cyan"><mat-icon>checklist</mat-icon></div>
+                    <div>
+                        <h2>Batch Preview</h2>
+                        <p>{{ totalItems }} items · {{ addCount }} adds · {{ deductCount }} deductions</p>
+                    </div>
+                </div>
+                <button mat-raised-button class="submit-btn" (click)="submit()"
+                    [disabled]="totalItems === 0 || submitting">
+                    @if (submitting) {
+                    <mat-spinner diameter="16"></mat-spinner>
+                    } @else {
+                    <mat-icon>upload</mat-icon>
+                    }
+                    Submit Batch
+                </button>
+            </div>
+
+            @if (totalItems === 0) {
+            <div class="empty-state">
+                <mat-icon>inventory</mat-icon>
+                <p>No items added yet. Use the form or paste JSON.</p>
+            </div>
+            } @else {
+            <table mat-table [dataSource]="batchItems" class="data-table">
+                <ng-container matColumnDef="productId">
+                    <th mat-header-cell *matHeaderCellDef>Product ID</th>
+                    <td mat-cell *matCellDef="let r"><span class="id-text">{{ r.productId | slice:0:8 }}…</span></td>
+                </ng-container>
+                <ng-container matColumnDef="locationId">
+                    <th mat-header-cell *matHeaderCellDef>Location ID</th>
+                    <td mat-cell *matCellDef="let r"><span class="id-text">{{ r.locationId | slice:0:8 }}…</span></td>
+                </ng-container>
+                <ng-container matColumnDef="quantity">
+                    <th mat-header-cell *matHeaderCellDef>Qty</th>
+                    <td mat-cell *matCellDef="let r"><strong>{{ r.quantity }}</strong></td>
+                </ng-container>
+                <ng-container matColumnDef="operation">
+                    <th mat-header-cell *matHeaderCellDef>Op</th>
+                    <td mat-cell *matCellDef="let r">
+                        <span [class]="r.operation === 1 ? 'badge badge-green' : 'badge badge-red'">
+                            {{ operationLabel(r.operation) }}
+                        </span>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="remove">
+                    <th mat-header-cell *matHeaderCellDef></th>
+                    <td mat-cell *matCellDef="let r; let i = index">
+                        <button mat-icon-button class="remove-btn" (click)="removeRow(i)">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="itemColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: itemColumns;"></tr>
+            </table>
+            }
+
+            @if (lastResult) {
+            <div class="result-banner">
+                <mat-icon>check_circle</mat-icon>
+                <div>
+                    <strong>Batch submitted successfully</strong>
+                    <p>{{ lastResult.count }} items · Batch ID: <span class="id-text">{{ lastResult.batchId | slice:0:16
+                            }}…</span></p>
+                </div>
+            </div>
+            }
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,170 @@
+<div class="lab-container">
+    <div class="lab-content">
+
+        <header>
+            <div>
+                <h1>
+                    <mat-icon>science</mat-icon>
+
+                    IMTP Optimistic Concurrency Lab
+                </h1>
+                <p>Simulate race conditions to test data enforcement</p>
+            </div>
+            <button (click)="toggleHelp()">
+                <mat-icon>info</mat-icon>
+                {{ isHelpOpen ? 'Hide Help' : 'How it works' }}
+                <mat-icon>{{ isHelpOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+        </header>
+
+        <div *ngIf="isHelpOpen" class="help-panel">
+            <h3>How to use this Lab</h3>
+            <ol>
+                <li>Log into the main Angular app and copy your JWT Bearer token into the config panel. (It attempts to
+                    auto-populate from localStorage).</li>
+                <li>Enter a valid <code>ProductId</code> and <code>LocationId</code> from your database.</li>
+                <li>Click <strong>Fetch Current State</strong> to view the real-time Available Quantity.</li>
+                <li>Queue multiple transactions below (e.g. three "Add 10" actions).</li>
+                <li>Press <strong>FIRE CONCURRENT REQUESTS</strong>.</li>
+            </ol>
+
+            <h3 class="mt-4">What to expect (Optimistic Concurrency)</h3>
+            <p>
+                When you fire simultaneous requests, they all attempt to modify the exact same database row at the exact
+                same millisecond.
+                Because the backend uses an Entity Framework <code>RowVersion</code> concurrency token, only the
+                <strong>first</strong> request will win and return a <span class="text-green-400 font-mono">200
+                    OK</span>. <br /><br />
+                The losing transactions will immediately encounter a data conflict. The backend attempts to auto-retry
+                them 3 times, and upon final failure, throws a <code>DbUpdateConcurrencyException</code> which results
+                in a <span class="text-red-400 font-mono">500 Internal Server Error</span>. <strong>This 500 Error is a
+                    SUCCESSFUL demonstration of data protection!</strong>
+            </p>
+        </div>
+
+        <div class="grid-container">
+
+            <!-- CONFIGURATION PANEL -->
+            <div class="panel config-panel">
+                <h2>1. Configuration</h2>
+
+                <div class="form-group">
+                    <label>JWT Bearer Token</label>
+                    <input type="password" [(ngModel)]="token" placeholder="ey..." />
+                </div>
+
+                <div class="form-group">
+                    <label>Product ID</label>
+                    <input type="text" [(ngModel)]="productId" />
+                </div>
+
+                <div class="form-group">
+                    <label>Location ID</label>
+                    <input type="text" [(ngModel)]="locationId" />
+                </div>
+
+                <button (click)="fetchInventory()" [disabled]="isLoadingState" class="fetch-btn">
+                    <mat-icon [class.animate-spin]="isLoadingState">refresh</mat-icon>
+                    Fetch Current State
+                </button>
+
+                <div *ngIf="inventoryState" class="inventory-state-panel">
+                    <div class="state-card">
+                        <div class="label">Available Quantity</div>
+                        <div class="value-large">{{ inventoryState.availableQuantity }}</div>
+                        <div class="mono-details">
+                            <span>RowVersion Hex:</span>
+                            <span class="hex-value">{{ inventoryState.rowVersion }}</span>
+                        </div>
+                    </div>
+
+                    <div class="json-card">
+                        <div class="header">
+                            <span>Raw JSON State</span>
+                        </div>
+                        <pre>{{ inventoryState | json }}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATTACK VECTOR PANEL -->
+            <div class="panel attack-panel">
+                <div class="header-actions">
+                    <h2>2. Simultaneous Transaction Queue</h2>
+                    <button (click)="addTransactionRow()">+ Add Request</button>
+                </div>
+
+                <p class="warning-text">
+                    All transactions below will be dispatched to the server at the exact same millisecond.
+                </p>
+
+                <div class="transaction-list">
+                    <div *ngFor="let tx of transactions; let i = index" class="tx-row">
+
+                        <div class="status-indicator" [ngClass]="tx.status"></div>
+                        <div class="index">#{{ i + 1 }}</div>
+
+                        <select [ngModel]="tx.type" (ngModelChange)="updateTransaction(tx.id, 'type', $event)">
+                            <option value="Deduct">Deduct</option>
+                            <option value="Add">Add</option>
+                            <option value="Reserve">Reserve</option>
+                            <option value="Release">Release</option>
+                        </select>
+
+                        <input type="number" [ngModel]="tx.quantity"
+                            (ngModelChange)="updateTransaction(tx.id, 'quantity', $event)" />
+                        <span class="units-label">units</span>
+
+                        <button class="remove-btn" (click)="removeTransaction(tx.id)">×</button>
+                    </div>
+                </div>
+
+                <button (click)="fireConcurrentRequests()"
+                    [disabled]="isFiring || !inventoryState || transactions.length === 0" class="fire-btn">
+                    <mat-icon>play_arrow</mat-icon>
+                    FIRE CONCURRENT REQUESTS NOW
+                </button>
+            </div>
+
+            <!-- RESULTS LOG -->
+            <div class="panel results-panel">
+                <h2>3. Execution Results</h2>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Req #</th>
+                                <th>Action</th>
+                                <th>Status</th>
+                                <th>Latency</th>
+                                <th>Response</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let tx of transactions; let i = index">
+                                <td class="col-req">#{{ i + 1 }}</td>
+                                <td class="col-action">{{ tx.type }} {{ tx.quantity }}</td>
+                                <td class="col-status">
+                                    <span *ngIf="tx.status === 'pending'" class="status-pending">Waiting...</span>
+                                    <span *ngIf="tx.status === 'success'"
+                                        class="status-success"><mat-icon>check_circle</mat-icon> {{ tx.statusCode
+                                        }}</span>
+                                    <span *ngIf="tx.status === 'error'"
+                                        class="status-error"><mat-icon>error_outline</mat-icon> {{ tx.statusCode
+                                        }}</span>
+                                </td>
+                                <td class="col-latency">{{ tx.duration ? tx.duration + 'ms' : '-' }}</td>
+                                <td class="col-response" [title]="tx.message">{{ tx.message || '-' }}</td>
+                            </tr>
+                            <tr *ngIf="transactions.length === 0" class="empty-row">
+                                <td colspan="5">No requests queued</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

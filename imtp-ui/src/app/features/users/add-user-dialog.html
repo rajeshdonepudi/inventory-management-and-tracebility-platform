@@ -1,0 +1,70 @@
+<div class="dialog-header">
+    <div class="dialog-title">
+        <div class="dialog-icon blue"><mat-icon>person_add</mat-icon></div>
+        <div>
+            <h2>Add New User</h2>
+            <p>Create a new user and assign their role</p>
+        </div>
+    </div>
+    <button mat-icon-button (click)="dialogRef.close()"><mat-icon>close</mat-icon></button>
+</div>
+
+<mat-dialog-content>
+    <form [formGroup]="form" class="dialog-form" (ngSubmit)="submit()">
+
+        <div class="form-row">
+            <mat-form-field appearance="outline">
+                <mat-label>First Name</mat-label>
+                <input matInput formControlName="firstName" placeholder="e.g. John">
+                <mat-error *ngIf="form.get('firstName')?.hasError('required')">Required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Last Name</mat-label>
+                <input matInput formControlName="lastName" placeholder="e.g. Doe">
+                <mat-error *ngIf="form.get('lastName')?.hasError('required')">Required</mat-error>
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Email Address</mat-label>
+            <input matInput formControlName="email" type="email" placeholder="john.doe@example.com">
+            <mat-error *ngIf="form.get('email')?.hasError('required')">Required</mat-error>
+            <mat-error *ngIf="form.get('email')?.hasError('email')">Invalid email format</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Password</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password">
+            <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+                <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="form.get('password')?.hasError('required')">Required</mat-error>
+            <mat-error *ngIf="form.get('password')?.hasError('minlength')">Must be at least 8 characters</mat-error>
+            <mat-hint>Minimum 8 characters, at least 1 uppercase, 1 lowercase, 1 number, and 1
+                non-alphanumeric</mat-hint>
+        </mat-form-field>
+
+        <br><br>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>System Role</mat-label>
+            <mat-select formControlName="role">
+                <mat-option *ngFor="let role of availableRoles" [value]="role">{{ role }}</mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <div class="alert-banner alert-error" *ngIf="error">
+            <mat-icon>error_outline</mat-icon> {{ error }}
+        </div>
+
+    </form>
+</mat-dialog-content>
+
+<div class="dialog-footer">
+    <button mat-stroked-button (click)="dialogRef.close()" [disabled]="submitting">Cancel</button>
+    <button class="save-btn" (click)="submit()" [disabled]="form.invalid || submitting">
+        <mat-spinner *ngIf="submitting" diameter="16"></mat-spinner>
+        <span *ngIf="!submitting">Create User</span>
+    </button>
+</div>

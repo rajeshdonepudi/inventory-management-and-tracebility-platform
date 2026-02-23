@@ -1,0 +1,242 @@
+<div class="adj-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Inventory Adjustments</h1>
+            <p>Submit, approve, or reject manual inventory adjustment requests</p>
+        </div>
+    </div>
+
+    <div class="adj-grid">
+
+        <!-- ─── Left: Create Adjustment ─────────────────── -->
+        <div class="panel">
+            <div class="panel-header">
+                <mat-icon class="panel-icon create-icon">edit_note</mat-icon>
+                <div>
+                    <div class="panel-title">Create Adjustment Request</div>
+                    <div class="panel-sub">Submit a new stock adjustment for approval</div>
+                </div>
+            </div>
+
+            <form [formGroup]="createForm" (ngSubmit)="onCreate()" class="adj-form">
+                <div class="form-grid-2">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Product ID</mat-label>
+                        <input matInput formControlName="productId">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                        <mat-label>Location ID</mat-label>
+                        <input matInput formControlName="locationId">
+                    </mat-form-field>
+                </div>
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Quantity (+ increase / − decrease)</mat-label>
+                    <input matInput type="number" formControlName="quantity">
+                    <mat-hint>Positive = increase, Negative = decrease</mat-hint>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Reason</mat-label>
+                    <textarea matInput formControlName="reason" rows="2"></textarea>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Requested By</mat-label>
+                    <input matInput formControlName="requestedBy">
+                </mat-form-field>
+
+                <button class="btn-primary" type="submit" [disabled]="createLoading || createForm.invalid">
+                    <mat-spinner *ngIf="createLoading" diameter="14"></mat-spinner>
+                    <mat-icon *ngIf="!createLoading">send</mat-icon>
+                    Submit Request
+                </button>
+            </form>
+
+            <div class="alert-banner alert-success" *ngIf="createResult">
+                <mat-icon>check_circle</mat-icon> {{ createResult }}
+            </div>
+            <div class="alert-banner alert-error" *ngIf="createError">
+                <mat-icon>error_outline</mat-icon> {{ createError }}
+            </div>
+        </div>
+
+        <!-- ─── Right: Approve / Reject ────────────────── -->
+        <div class="right-col">
+
+            <!-- Approve -->
+            <div class="panel panel-approve">
+                <div class="panel-header">
+                    <mat-icon class="panel-icon approve-icon">check_circle</mat-icon>
+                    <div>
+                        <div class="panel-title">Approve Adjustment</div>
+                        <div class="panel-sub">Enter the Adjustment ID to approve it</div>
+                    </div>
+                </div>
+                <div class="inline-action">
+                    <input class="field-input" [(ngModel)]="approveId" placeholder="Adjustment ID (GUID)">
+                    <button class="btn-green" (click)="onApprove()" [disabled]="approveLoading || !approveId.trim()">
+                        <mat-spinner *ngIf="approveLoading" diameter="14"></mat-spinner>
+                        <mat-icon *ngIf="!approveLoading">thumb_up</mat-icon>
+                        Approve
+                    </button>
+                </div>
+                <div class="alert-banner alert-success" *ngIf="approveResult">
+                    <mat-icon>check_circle</mat-icon> {{ approveResult }}
+                </div>
+                <div class="alert-banner alert-error" *ngIf="approveError">
+                    <mat-icon>error_outline</mat-icon> {{ approveError }}
+                </div>
+            </div>
+
+            <!-- Reject -->
+            <div class="panel panel-reject">
+                <div class="panel-header">
+                    <mat-icon class="panel-icon reject-icon">cancel</mat-icon>
+                    <div>
+                        <div class="panel-title">Reject Adjustment</div>
+                        <div class="panel-sub">Provide a reason for rejection</div>
+                    </div>
+                </div>
+                <form [formGroup]="rejectForm" (ngSubmit)="onReject()" class="adj-form">
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Adjustment ID</mat-label>
+                        <input matInput formControlName="id">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Rejected By</mat-label>
+                        <input matInput formControlName="rejectedBy">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Rejection Reason</mat-label>
+                        <textarea matInput formControlName="rejectionReason" rows="2"></textarea>
+                    </mat-form-field>
+                    <button class="btn-red" type="submit" [disabled]="rejectLoading || rejectForm.invalid">
+                        <mat-spinner *ngIf="rejectLoading" diameter="14"></mat-spinner>
+                        <mat-icon *ngIf="!rejectLoading">thumb_down</mat-icon>
+                        Reject
+                    </button>
+                </form>
+                <div class="alert-banner alert-success" *ngIf="rejectResult">
+                    <mat-icon>check_circle</mat-icon> {{ rejectResult }}
+                </div>
+                <div class="alert-banner alert-error" *ngIf="rejectError">
+                    <mat-icon>error_outline</mat-icon> {{ rejectError }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ─── Stock Transfer ──────────────────────────────── -->
+    <div class="panel transfer-panel">
+        <div class="panel-header">
+            <mat-icon class="panel-icon transfer-icon">swap_horiz</mat-icon>
+            <div>
+                <div class="panel-title">Transfer Stock</div>
+                <div class="panel-sub">Move inventory from one warehouse location to another atomically</div>
+            </div>
+        </div>
+
+        <form [formGroup]="transferForm" (ngSubmit)="onTransfer()" class="adj-form">
+            <div class="form-grid-3">
+                <!-- Product -->
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Product</mat-label>
+                    <mat-select formControlName="productId">
+                        @for (p of products; track p.id) {
+                        <mat-option [value]="p.id">{{ p.name }} — <span class="mono-tag">{{ p.sku }}</span></mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- Source Location -->
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>From Location (Source)</mat-label>
+                    <mat-select formControlName="sourceLocationId">
+                        @for (l of locations; track l.id) {
+                        <mat-option [value]="l.id">{{ l.name }} ({{ l.code }})</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- Destination Location -->
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>To Location (Destination)</mat-label>
+                    <mat-select formControlName="destinationLocationId">
+                        @for (l of locations; track l.id) {
+                        <mat-option [value]="l.id" [disabled]="l.id === transferForm.get('sourceLocationId')?.value">
+                            {{ l.name }} ({{ l.code }})
+                        </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <div class="form-grid-2">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Quantity to Transfer</mat-label>
+                    <input matInput type="number" formControlName="quantity" min="1">
+                    <mat-hint>Must be greater than zero and &le; available stock</mat-hint>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Reason / Reference (optional)</mat-label>
+                    <input matInput formControlName="reason" placeholder="e.g. Restocking Retail Store A">
+                </mat-form-field>
+            </div>
+
+            <button class="btn-transfer" type="submit" [disabled]="transferLoading || transferForm.invalid">
+                <mat-spinner *ngIf="transferLoading" diameter="14"></mat-spinner>
+                <mat-icon *ngIf="!transferLoading">swap_horiz</mat-icon>
+                Transfer Stock
+            </button>
+        </form>
+
+        <div class="alert-banner alert-success" *ngIf="transferResult">
+            <mat-icon>check_circle</mat-icon> {{ transferResult }}
+        </div>
+        <div class="alert-banner alert-error" *ngIf="transferError">
+            <mat-icon>error_outline</mat-icon> {{ transferError }}
+        </div>
+    </div>
+
+    <!-- ─── Session Log ──────────────────────────────── -->
+    <div class="session-log" *ngIf="sessionAdjustments.length > 0">
+        <div class="log-header">
+            <mat-icon>history</mat-icon>
+            Session Log
+            <span class="badge badge-blue">{{ sessionAdjustments.length }}</span>
+        </div>
+        <div class="log-table-wrap">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>Adjustment ID</th>
+                        <th>Product</th>
+                        <th>Location</th>
+                        <th>Qty</th>
+                        <th>Reason</th>
+                        <th>Requested By</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (adj of sessionAdjustments; track adj.id) {
+                    <tr>
+                        <td class="id-cell">{{ adj.id | slice:0:8 }}…</td>
+                        <td>{{ adj.productId | slice:0:8 }}…</td>
+                        <td>{{ adj.locationId | slice:0:8 }}…</td>
+                        <td [class.qty-pos]="adj.quantity > 0" [class.qty-neg]="adj.quantity < 0">
+                            {{ adj.quantity > 0 ? '+' : '' }}{{ adj.quantity }}
+                        </td>
+                        <td>{{ adj.reason }}</td>
+                        <td>{{ adj.requestedBy }}</td>
+                        <td><span [class]="getStatusClass(adj.status)">{{ adj.status }}</span></td>
+                        <td>{{ adj.createdAt | date:'HH:mm:ss' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

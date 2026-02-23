@@ -1,0 +1,377 @@
+<div class="inv-page">
+
+  <!-- ─── Page Header ────────────────────────────────── -->
+  <div class="page-header">
+    <div>
+      <h1>Inventory Operations</h1>
+      <p>Manage stock levels across all products and locations</p>
+    </div>
+  </div>
+
+  <!-- ─── Lookup Row ─────────────────────────────────── -->
+  <div class="lookup-row">
+    <div class="lookup-card">
+      <div class="lookup-fields">
+        <div class="field-wrap">
+          <label>Product ID</label>
+          <input class="field-input" [(ngModel)]="productId" placeholder="Paste GUID…">
+        </div>
+        <div class="field-wrap">
+          <label>Location ID</label>
+          <input class="field-input" [(ngModel)]="locationId" placeholder="Paste GUID…">
+        </div>
+        <button class="btn-primary" (click)="lookupInventory()" [disabled]="lookupLoading">
+          <mat-spinner *ngIf="lookupLoading" diameter="14"></mat-spinner>
+          <mat-icon *ngIf="!lookupLoading">search</mat-icon>
+          Lookup
+        </button>
+      </div>
+
+      <div class="alert-banner alert-error" *ngIf="lookupError">
+        <mat-icon>error_outline</mat-icon> {{ lookupError }}
+      </div>
+
+      <!-- Stock Result -->
+      <div class="stock-result" *ngIf="inventory">
+        <div class="stock-metric">
+          <div class="sm-label">Available</div>
+          <div class="sm-value available">{{ inventory.availableQuantity }}</div>
+        </div>
+        <div class="divider-v"></div>
+        <div class="stock-metric">
+          <div class="sm-label">Reserved</div>
+          <div class="sm-value reserved">{{ inventory.reservedQuantity }}</div>
+        </div>
+        <div class="divider-v"></div>
+        <div class="stock-metric">
+          <div class="sm-label">Availability</div>
+          <div class="sm-value">{{ getStockPct() }}%</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" [style.width.%]="getStockPct()" [class.low]="getStockPct() < 30">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Operations Tabs ────────────────────────────── -->
+  <div class="ops-card">
+    <mat-tab-group animationDuration="150ms" class="ops-tabs">
+
+      <!-- ADD STOCK -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon green">add_circle</mat-icon>
+          Add Stock
+        </ng-template>
+        <div class="tab-content">
+          <p class="tab-desc">Receive goods and increase available quantity for a product at a location.</p>
+          <form [formGroup]="addForm" (ngSubmit)="onAdd()" class="op-form">
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Product ID</mat-label>
+                <input matInput formControlName="productId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Location ID</mat-label>
+                <input matInput formControlName="locationId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Quantity</mat-label>
+                <input matInput type="number" formControlName="quantity" min="1">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Source System</mat-label>
+                <input matInput formControlName="sourceSystem">
+              </mat-form-field>
+            </div>
+            <div class="form-footer">
+              <button class="btn-green" type="submit" [disabled]="tabState['add'].loading || addForm.invalid">
+                <mat-spinner *ngIf="tabState['add'].loading" diameter="14"></mat-spinner>
+                <mat-icon *ngIf="!tabState['add'].loading">add</mat-icon>
+                Add Stock
+              </button>
+            </div>
+          </form>
+          <div class="alert-banner alert-success" *ngIf="tabState['add'].result">
+            <mat-icon>check_circle</mat-icon> {{ tabState['add'].result }}
+          </div>
+          <div class="alert-banner alert-error" *ngIf="tabState['add'].error">
+            <mat-icon>error_outline</mat-icon> {{ tabState['add'].error }}
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- DEDUCT STOCK -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon red">remove_circle</mat-icon>
+          Deduct Stock
+        </ng-template>
+        <div class="tab-content">
+          <p class="tab-desc">Fulfil orders or write off stock — reduces available quantity.</p>
+          <form [formGroup]="deductForm" (ngSubmit)="onDeduct()" class="op-form">
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Product ID</mat-label>
+                <input matInput formControlName="productId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Location ID</mat-label>
+                <input matInput formControlName="locationId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Quantity</mat-label>
+                <input matInput type="number" formControlName="quantity" min="1">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Source System</mat-label>
+                <input matInput formControlName="sourceSystem">
+              </mat-form-field>
+            </div>
+            <div class="form-footer">
+              <button class="btn-red" type="submit" [disabled]="tabState['deduct'].loading || deductForm.invalid">
+                <mat-spinner *ngIf="tabState['deduct'].loading" diameter="14"></mat-spinner>
+                <mat-icon *ngIf="!tabState['deduct'].loading">remove</mat-icon>
+                Deduct Stock
+              </button>
+            </div>
+          </form>
+          <div class="alert-banner alert-success" *ngIf="tabState['deduct'].result">
+            <mat-icon>check_circle</mat-icon> {{ tabState['deduct'].result }}
+          </div>
+          <div class="alert-banner alert-error" *ngIf="tabState['deduct'].error">
+            <mat-icon>error_outline</mat-icon> {{ tabState['deduct'].error }}
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- RESERVE STOCK -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon amber">lock</mat-icon>
+          Reserve
+        </ng-template>
+        <div class="tab-content">
+          <p class="tab-desc">Lock stock for a pending order — moves quantity from Available to Reserved.</p>
+          <form [formGroup]="reserveForm" (ngSubmit)="onReserve()" class="op-form">
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Product ID</mat-label>
+                <input matInput formControlName="productId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Location ID</mat-label>
+                <input matInput formControlName="locationId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Quantity</mat-label>
+                <input matInput type="number" formControlName="quantity" min="1">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Source System</mat-label>
+                <input matInput formControlName="sourceSystem">
+              </mat-form-field>
+            </div>
+            <div class="form-footer">
+              <button class="btn-amber" type="submit" [disabled]="tabState['reserve'].loading || reserveForm.invalid">
+                <mat-spinner *ngIf="tabState['reserve'].loading" diameter="14"></mat-spinner>
+                <mat-icon *ngIf="!tabState['reserve'].loading">lock</mat-icon>
+                Reserve Stock
+              </button>
+            </div>
+          </form>
+          <div class="alert-banner alert-success" *ngIf="tabState['reserve'].result">
+            <mat-icon>check_circle</mat-icon> {{ tabState['reserve'].result }}
+          </div>
+          <div class="alert-banner alert-error" *ngIf="tabState['reserve'].error">
+            <mat-icon>error_outline</mat-icon> {{ tabState['reserve'].error }}
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- RELEASE RESERVATION -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon purple">lock_open</mat-icon>
+          Release
+        </ng-template>
+        <div class="tab-content">
+          <p class="tab-desc">Cancel a reservation — moves quantity back from Reserved to Available.</p>
+          <form [formGroup]="releaseForm" (ngSubmit)="onRelease()" class="op-form">
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Product ID</mat-label>
+                <input matInput formControlName="productId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Location ID</mat-label>
+                <input matInput formControlName="locationId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Quantity</mat-label>
+                <input matInput type="number" formControlName="quantity" min="1">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Source System</mat-label>
+                <input matInput formControlName="sourceSystem">
+              </mat-form-field>
+            </div>
+            <div class="form-footer">
+              <button class="btn-purple" type="submit" [disabled]="tabState['release'].loading || releaseForm.invalid">
+                <mat-spinner *ngIf="tabState['release'].loading" diameter="14"></mat-spinner>
+                <mat-icon *ngIf="!tabState['release'].loading">lock_open</mat-icon>
+                Release Reservation
+              </button>
+            </div>
+          </form>
+          <div class="alert-banner alert-success" *ngIf="tabState['release'].result">
+            <mat-icon>check_circle</mat-icon> {{ tabState['release'].result }}
+          </div>
+          <div class="alert-banner alert-error" *ngIf="tabState['release'].error">
+            <mat-icon>error_outline</mat-icon> {{ tabState['release'].error }}
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- HISTORICAL VIEW -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">history</mat-icon>
+          Historical View
+        </ng-template>
+        <div class="tab-content">
+          <p class="tab-desc">Lookup point-in-time stock levels and previous movement totals.</p>
+          <div class="historical-grid">
+            <mat-form-field appearance="outline" class="date-picker-wrap">
+              <mat-label>Select Date</mat-label>
+              <input matInput [matDatepicker]="picker" [(ngModel)]="historicalDate">
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+            <button class="btn-primary historical-btn" (click)="lookupHistoricalInventory()"
+              [disabled]="historicalLoading">
+              <mat-spinner *ngIf="historicalLoading" diameter="14"></mat-spinner>
+              <mat-icon *ngIf="!historicalLoading">search</mat-icon>
+              Lookup History
+            </button>
+          </div>
+
+          <div class="alert-banner alert-error" *ngIf="historicalError">
+            <mat-icon>error_outline</mat-icon> {{ historicalError }}
+          </div>
+
+          <div class="historical-result-card" *ngIf="historicalResult">
+            <div class="hr-header">
+              <h3>Stock Status as of {{ historicalResult.requestedDate | date:'medium' }}</h3>
+            </div>
+            <div class="hr-metrics-grid">
+              <div class="hr-metric outline-card">
+                <mat-icon class="blue">inventory_2</mat-icon>
+                <div class="hr-m-text">
+                  <div class="label">Historical Qty</div>
+                  <div class="value">{{ historicalResult.historicalAvailableQuantity }}</div>
+                </div>
+              </div>
+              <div class="hr-metric outline-card">
+                <mat-icon class="green">arrow_circle_up</mat-icon>
+                <div class="hr-m-text">
+                  <div class="label">Total Inflow</div>
+                  <div class="value">{{ historicalResult.totalNetInflowPriorToDate }}</div>
+                </div>
+              </div>
+              <div class="hr-metric outline-card">
+                <mat-icon class="red">arrow_circle_down</mat-icon>
+                <div class="hr-m-text">
+                  <div class="label">Total Outflow</div>
+                  <div class="value">{{ historicalResult.totalNetOutflowPriorToDate }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- BULK IMPORT -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon blue">upload</mat-icon>
+          Bulk Import
+        </ng-template>
+        <div class="tab-content">
+          <p class="tab-desc">Import multiple stock movements in a single batch operation.</p>
+          <form [formGroup]="bulkForm" (ngSubmit)="onBulkImport()" class="op-form">
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Source System</mat-label>
+                <input matInput formControlName="sourceSystem">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Correlation ID (optional)</mat-label>
+                <input matInput formControlName="correlationId">
+              </mat-form-field>
+            </div>
+
+            <!-- Bulk Items -->
+            <div class="bulk-items-header">
+              <span>Items</span>
+              <button type="button" class="btn-add-row" (click)="addBulkItem()">
+                <mat-icon>add</mat-icon> Add Row
+              </button>
+            </div>
+
+            <div formArrayName="items">
+              @for (item of bulkItems.controls; track $index; let i = $index) {
+              <div [formGroupName]="i" class="bulk-row">
+                <span class="row-num">{{ i + 1 }}</span>
+                <mat-form-field appearance="outline" class="bulk-field">
+                  <mat-label>Product ID</mat-label>
+                  <input matInput formControlName="productId">
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="bulk-field">
+                  <mat-label>Location ID</mat-label>
+                  <input matInput formControlName="locationId">
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="bulk-field-sm">
+                  <mat-label>Qty</mat-label>
+                  <input matInput type="number" formControlName="quantity" min="1">
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="bulk-field-sm">
+                  <mat-label>Operation</mat-label>
+                  <mat-select formControlName="operation">
+                    <mat-option *ngFor="let op of bulkOperationOptions" [value]="op.value">
+                      {{ op.label }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <button type="button" class="remove-row-btn" (click)="removeBulkItem(i)"
+                  [disabled]="bulkItems.length === 1">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+              }
+            </div>
+
+            <div class="form-footer">
+              <button class="btn-blue" type="submit" [disabled]="tabState['bulk'].loading || bulkForm.invalid">
+                <mat-spinner *ngIf="tabState['bulk'].loading" diameter="14"></mat-spinner>
+                <mat-icon *ngIf="!tabState['bulk'].loading">upload</mat-icon>
+                Run Bulk Import
+              </button>
+            </div>
+          </form>
+
+          <div class="alert-banner alert-success" *ngIf="tabState['bulk'].result">
+            <mat-icon>check_circle</mat-icon> {{ tabState['bulk'].result }}
+          </div>
+          <div class="alert-banner alert-error" *ngIf="tabState['bulk'].error">
+            <mat-icon>error_outline</mat-icon> {{ tabState['bulk'].error }}
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
+
+</div>

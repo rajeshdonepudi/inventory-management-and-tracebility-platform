@@ -1,0 +1,146 @@
+<div class="page-container fadeIn">
+    <div class="header-section">
+        <div>
+            <h1 class="page-title">Sales Orders</h1>
+            <p class="page-subtitle">Create, reserve, and fulfill enterprise orders directly from the warehouse ledger.
+            </p>
+        </div>
+        <button mat-raised-button color="primary" (click)="loadOrders()">
+            <mat-icon>refresh</mat-icon> Refresh Orders
+        </button>
+    </div>
+
+    <mat-tab-group animationDuration="0ms">
+        <!-- Active Orders Tab -->
+        <mat-tab label="All Orders">
+            <div class="tab-content mat-elevation-z8">
+                <table mat-table [dataSource]="orders" class="custom-table" *ngIf="!isLoading">
+
+                    <ng-container matColumnDef="externalOrderId">
+                        <th mat-header-cell *matHeaderCellDef> External ID </th>
+                        <td mat-cell *matCellDef="let element"> {{element.externalOrderId}} </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="customerId">
+                        <th mat-header-cell *matHeaderCellDef> Customer ID </th>
+                        <td mat-cell *matCellDef="let element"> {{element.customerId}} </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef> Status </th>
+                        <td mat-cell *matCellDef="let element">
+                            <mat-chip-set>
+                                <mat-chip [color]="getStatusColor(element.status)" highlighted>{{
+                                    getStatusLabel(element.status) }}</mat-chip>
+                            </mat-chip-set>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="createdAt">
+                        <th mat-header-cell *matHeaderCellDef> Date Created </th>
+                        <td mat-cell *matCellDef="let element"> {{element.createdAt | date:'short'}} </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="fulfilledAt">
+                        <th mat-header-cell *matHeaderCellDef> Date Fulfilled </th>
+                        <td mat-cell *matCellDef="let element"> {{element.fulfilledAt ? (element.fulfilledAt |
+                            date:'short') : '-'}} </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="items">
+                        <th mat-header-cell *matHeaderCellDef> Items </th>
+                        <td mat-cell *matCellDef="let element">
+                            <ul style="margin: 0; padding-left: 15px; font-size: 12px;">
+                                <li *ngFor="let item of element.items">
+                                    Qty: {{item.quantity}} ({{item.productId | slice:0:8}}...)
+                                </li>
+                            </ul>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef> Actions </th>
+                        <td mat-cell *matCellDef="let element">
+                            <button mat-flat-button color="accent" *ngIf="element.status === 2"
+                                (click)="fulfillOrder(element.id)">
+                                Fulfill Order
+                            </button>
+                            <button mat-button disabled *ngIf="element.status === 3">
+                                Completed
+                            </button>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                </table>
+                <div *ngIf="isLoading" style="text-align: center; padding: 20px;">
+                    Loading modern sales ledger...
+                </div>
+                <div *ngIf="!isLoading && orders.length === 0" style="text-align: center; padding: 20px;">
+                    No sales orders found in the database.
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- Create New Order Tab -->
+        <mat-tab label="Create New Order">
+            <div class="tab-content builder-content mat-elevation-z8">
+                <h2>Simulate B2B/B2C Order Injection</h2>
+                <p>Creating an order will immediately reserve (soft allocation) the appropriate stock from the warehouse
+                    location. It will physically deduct only upon Fulfillment.</p>
+
+                <div class="form-row">
+                    <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>External Order ID</mat-label>
+                        <input matInput [(ngModel)]="newOrder.externalOrderId" placeholder="e.g. SHOP-9921">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Customer ID</mat-label>
+                        <input matInput [(ngModel)]="newOrder.customerId" placeholder="e.g. CUST-01">
+                    </mat-form-field>
+                </div>
+
+                <mat-divider style="margin: 20px 0;"></mat-divider>
+                <h3>Add Items to Cart</h3>
+
+                <div class="add-item-row" style="display: flex; gap: 10px; align-items: center;">
+                    <mat-form-field appearance="outline" style="flex: 2;">
+                        <mat-label>Product ID (Guid)</mat-label>
+                        <input matInput [(ngModel)]="newItem.productId">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" style="flex: 2;">
+                        <mat-label>Location ID (Guid)</mat-label>
+                        <input matInput [(ngModel)]="newItem.locationId">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" style="flex: 1;">
+                        <mat-label>Quantity</mat-label>
+                        <input matInput type="number" [(ngModel)]="newItem.quantity">
+                    </mat-form-field>
+                    <button mat-mini-fab color="primary" (click)="addItem()">
+                        <mat-icon>add</mat-icon>
+                    </button>
+                </div>
+
+                <div class="cart-items" *ngIf="newOrder.items.length > 0">
+                    <h4>Cart Items:</h4>
+                    <mat-chip-set>
+                        <mat-chip *ngFor="let item of newOrder.items; let i = index" [removable]="true"
+                            (removed)="removeItem(i)">
+                            Qty {{item.quantity}} x {{item.productId.substring(0, 8)}}... (Loc:
+                            {{item.locationId.substring(0,8)}}...)
+                            <mat-icon matChipRemove>cancel</mat-icon>
+                        </mat-chip>
+                    </mat-chip-set>
+                </div>
+
+                <div class="action-row" style="margin-top: 30px; display: flex; justify-content: flex-end;">
+                    <button mat-raised-button color="primary" class="large-btn" [disabled]="newOrder.items.length === 0"
+                        (click)="createOrder()">
+                        Submit Reservation & Create Order
+                    </button>
+                </div>
+            </div>
+        </mat-tab>
+    </mat-tab-group>
+</div>

@@ -1,0 +1,38 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  IMTP.Domain -> E:\Paltech\InnovateX\IMTP\IMTP.Domain\bin\Debug\net8.0\IMTP.Domain.dll
+  IMTP.Contracts -> E:\Paltech\InnovateX\IMTP\IMTP.Contracts\bin\Debug\net8.0\IMTP.Contracts.dll
+  IMTP.Persistence -> E:\Paltech\InnovateX\IMTP\IMTP.Persistence\bin\Debug\net8.0\IMTP.Persistence.dll
+  IMTP.Application -> E:\Paltech\InnovateX\IMTP\IMTP.Application\bin\Debug\net8.0\IMTP.Application.dll
+  IMTP.Infrastructure -> E:\Paltech\InnovateX\IMTP\IMTP.Infrastructure\bin\Debug\net8.0\IMTP.Infrastructure.dll
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(11,7): warning CS0105: The using directive for 'IMTP.Application.Features.Inventory.Queries.LowStock' appeared previously in this namespace [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(15,12): error CS0234: The type or namespace name 'API' does not exist in the namespace 'IMTP' (are you missing an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(85,57): error CS0246: The type or namespace name 'AddStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(97,60): error CS0246: The type or namespace name 'DeductStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(116,61): error CS0246: The type or namespace name 'ReserveStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(128,72): error CS0246: The type or namespace name 'ReserveStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(140,72): error CS0246: The type or namespace name 'ReserveStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(164,64): error CS0246: The type or namespace name 'BulkImportRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(174,67): error CS0246: The type or namespace name 'TransferStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(194,70): error CS0246: The type or namespace name 'CreateAdjustmentRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(214,79): error CS0246: The type or namespace name 'RejectAdjustmentRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+
+Build FAILED.
+
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(11,7): warning CS0105: The using directive for 'IMTP.Application.Features.Inventory.Queries.LowStock' appeared previously in this namespace [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(15,12): error CS0234: The type or namespace name 'API' does not exist in the namespace 'IMTP' (are you missing an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(85,57): error CS0246: The type or namespace name 'AddStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(97,60): error CS0246: The type or namespace name 'DeductStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(116,61): error CS0246: The type or namespace name 'ReserveStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(128,72): error CS0246: The type or namespace name 'ReserveStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(140,72): error CS0246: The type or namespace name 'ReserveStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(164,64): error CS0246: The type or namespace name 'BulkImportRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(174,67): error CS0246: The type or namespace name 'TransferStockRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(194,70): error CS0246: The type or namespace name 'CreateAdjustmentRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(214,79): error CS0246: The type or namespace name 'RejectAdjustmentRequest' could not be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+    1 Warning(s)
+    10 Error(s)
+
+Time Elapsed 00:00:01.87
+
+Workload updates are available. Run `dotnet workload list` for more information.

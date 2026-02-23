@@ -1,0 +1,20 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  IMTP.Domain -> E:\Paltech\InnovateX\IMTP\IMTP.Domain\bin\Debug\net8.0\IMTP.Domain.dll
+  IMTP.Contracts -> E:\Paltech\InnovateX\IMTP\IMTP.Contracts\bin\Debug\net8.0\IMTP.Contracts.dll
+  IMTP.Persistence -> E:\Paltech\InnovateX\IMTP\IMTP.Persistence\bin\Debug\net8.0\IMTP.Persistence.dll
+  IMTP.Infrastructure -> E:\Paltech\InnovateX\IMTP\IMTP.Infrastructure\bin\Debug\net8.0\IMTP.Infrastructure.dll
+  IMTP.Application -> E:\Paltech\InnovateX\IMTP\IMTP.Application\bin\Debug\net8.0\IMTP.Application.dll
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(11,7): warning CS0105: The using directive for 'IMTP.Application.Features.Inventory.Queries.LowStock' appeared previously in this namespace [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\SalesOrdersController.cs(29,43): error CS1061: 'SalesOrder' does not contain a definition for 'OrderDate' and no accessible extension method 'OrderDate' accepting a first argument of type 'SalesOrder' could be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+
+Build FAILED.
+
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\InventoryController.cs(11,7): warning CS0105: The using directive for 'IMTP.Application.Features.Inventory.Queries.LowStock' appeared previously in this namespace [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP\Controllers\SalesOrdersController.cs(29,43): error CS1061: 'SalesOrder' does not contain a definition for 'OrderDate' and no accessible extension method 'OrderDate' accepting a first argument of type 'SalesOrder' could be found (are you missing a using directive or an assembly reference?) [E:\Paltech\InnovateX\IMTP\IMTP\IMTP.Api.csproj]
+    1 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.86
+
+Workload updates are available. Run `dotnet workload list` for more information.

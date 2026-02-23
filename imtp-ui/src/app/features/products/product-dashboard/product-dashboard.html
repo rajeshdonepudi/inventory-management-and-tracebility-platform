@@ -1,0 +1,186 @@
+<div class="dashboard-container">
+
+    <!-- ── KPI Cards ────────────────────────────────────────── -->
+    <div class="kpi-grid">
+        <!-- Grand Total Value -->
+        <div class="kpi-card kpi-purple">
+            <div class="kpi-icon"><mat-icon>request_quote</mat-icon></div>
+            <div class="kpi-body">
+                <div class="kpi-label">Total Inventory Value</div>
+                <div class="kpi-value">
+                    <mat-spinner *ngIf="valuationLoading" diameter="24"></mat-spinner>
+                    <ng-container *ngIf="!valuationLoading">
+                        {{ (valuationData?.grandTotalValue || 0) | currency:'USD':'symbol':'1.0-2' }}
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total SKUs -->
+        <div class="kpi-card kpi-blue">
+            <div class="kpi-icon"><mat-icon>category</mat-icon></div>
+            <div class="kpi-body">
+                <div class="kpi-label">Total SKUs in Network</div>
+                <div class="kpi-value">
+                    <mat-spinner *ngIf="valuationLoading" diameter="24"></mat-spinner>
+                    <ng-container *ngIf="!valuationLoading">{{ valuationData?.totalSkus || 0 | number }}</ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Units -->
+        <div class="kpi-card kpi-cyan">
+            <div class="kpi-icon"><mat-icon>inventory_2</mat-icon></div>
+            <div class="kpi-body">
+                <div class="kpi-label">Total Units System-wide</div>
+                <div class="kpi-value">
+                    <mat-spinner *ngIf="valuationLoading" diameter="24"></mat-spinner>
+                    <ng-container *ngIf="!valuationLoading">{{ valuationData?.totalUnits || 0 | number }}</ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="kpi-card" [ngClass]="(lowStockAlerts.length > 0) ? 'kpi-red' : 'kpi-green'">
+            <div class="kpi-icon"><mat-icon>{{ lowStockAlerts.length > 0 ? 'warning' : 'check_circle' }}</mat-icon>
+            </div>
+            <div class="kpi-body">
+                <div class="kpi-label">Active Low-Stock Alerts</div>
+                <div class="kpi-value">
+                    <mat-spinner *ngIf="alertsLoading" diameter="24"></mat-spinner>
+                    <ng-container *ngIf="!alertsLoading">{{ lowStockAlerts.length | number }}</ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Content Grid ─────────────────────────────────────── -->
+    <div class="content-grid border-grid">
+
+        <!-- Top Valued Products Table -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <mat-icon class="text-amber">star</mat-icon>
+                    Top Valued Inventory
+                </div>
+                <button mat-icon-button matTooltip="Refresh" (click)="loadValuation()">
+                    <mat-icon class="text-muted">refresh</mat-icon>
+                </button>
+            </div>
+
+            <div class="panel-body">
+                <div *ngIf="valuationLoading" class="loading-state">
+                    <mat-spinner diameter="32"></mat-spinner>
+                </div>
+
+                <div *ngIf="!valuationLoading && topValuedProducts.length === 0" class="empty-state">
+                    <mat-icon>inventory</mat-icon>
+                    <p>No inventory valuation data available.</p>
+                </div>
+
+                <table *ngIf="!valuationLoading && topValuedProducts.length > 0" mat-table
+                    [dataSource]="topValuedProducts" class="data-table">
+                    <ng-container matColumnDef="rank">
+                        <th mat-header-cell *matHeaderCellDef style="width: 50px;">#</th>
+                        <td mat-cell *matCellDef="let p; let i = index">
+                            <div class="rank-badge" [ngClass]="'rank-' + (i + 1)">{{ i + 1 }}</div>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="name">
+                        <th mat-header-cell *matHeaderCellDef>Product</th>
+                        <td mat-cell *matCellDef="let p">
+                            <div class="product-name" [matTooltip]="p.productId">{{ p.productName }}</div>
+                            <div class="text-xs text-muted">{{ p.locationName }}</div>
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="sku">
+                        <th mat-header-cell *matHeaderCellDef>SKU</th>
+                        <td mat-cell *matCellDef="let p"><span class="mono-tag">{{ p.sku }}</span></td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="qty">
+                        <th mat-header-cell *matHeaderCellDef class="text-right">Qty</th>
+                        <td mat-cell *matCellDef="let p" class="text-right">{{ p.availableQuantity | number }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="value">
+                        <th mat-header-cell *matHeaderCellDef class="text-right">Value</th>
+                        <td mat-cell *matCellDef="let p" class="text-right font-medium text-emerald">
+                            {{ p.totalValue | currency:'USD':'symbol':'1.0-0' }}
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="topValueColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: topValueColumns;"></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Low Stock Alerts Table -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <mat-icon class="text-rose">warning_amber</mat-icon>
+                    Low Stock Alerts
+                </div>
+                <button mat-icon-button matTooltip="Refresh" (click)="loadAlerts()">
+                    <mat-icon class="text-muted">refresh</mat-icon>
+                </button>
+            </div>
+
+            <div class="panel-body">
+                <div *ngIf="alertsLoading" class="loading-state">
+                    <mat-spinner diameter="32"></mat-spinner>
+                </div>
+
+                <div *ngIf="!alertsLoading && lowStockAlerts.length === 0" class="empty-state">
+                    <mat-icon class="text-emerald">check_circle_outline</mat-icon>
+                    <p>All stock levels are healthy.</p>
+                </div>
+
+                <div class="alert-list-wrapper">
+                    <table *ngIf="!alertsLoading && lowStockAlerts.length > 0" mat-table [dataSource]="lowStockAlerts"
+                        class="data-table alert-table">
+                        <ng-container matColumnDef="name">
+                            <th mat-header-cell *matHeaderCellDef>Product</th>
+                            <td mat-cell *matCellDef="let a">
+                                <div class="product-name" [matTooltip]="a.productId">{{ a.productName }}</div>
+                                <div class="text-xs text-muted font-mono">{{ a.sku }}</div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="location">
+                            <th mat-header-cell *matHeaderCellDef>Location</th>
+                            <td mat-cell *matCellDef="let a">
+                                <div>{{ a.locationName }}</div>
+                                <div class="text-xs text-muted font-mono">{{ a.locationCode }}</div>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="qty">
+                            <th mat-header-cell *matHeaderCellDef class="text-right">Qty</th>
+                            <td mat-cell *matCellDef="let a" class="text-right">
+                                <span class="font-bold text-rose">{{ a.availableQuantity }}</span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="threshold">
+                            <th mat-header-cell *matHeaderCellDef class="text-right">Threshold</th>
+                            <td mat-cell *matCellDef="let a" class="text-right text-muted">
+                                ≤ {{ a.threshold }}
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="alertColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: alertColumns;" class="alert-row"></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

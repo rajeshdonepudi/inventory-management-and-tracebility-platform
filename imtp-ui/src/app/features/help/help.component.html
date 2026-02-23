@@ -1,0 +1,139 @@
+<div class="page-container fadeIn">
+    <div class="header-section">
+        <div>
+            <h1 class="page-title">Documentation & Help Center</h1>
+            <p class="page-subtitle">Learn how to master the Enterprise IMTP Platform</p>
+        </div>
+    </div>
+
+    <div class="help-grid">
+
+        <!-- Sales Orders Card -->
+        <mat-card class="help-card">
+            <mat-card-header>
+                <div mat-card-avatar class="card-icon sales-icon">
+                    <mat-icon>shopping_cart</mat-icon>
+                </div>
+                <mat-card-title>Sales Orders & Fulfillment</mat-card-title>
+                <mat-card-subtitle>B2B/B2C Operations</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <p>
+                    The Sales Orders module replaces manual inventory deductions.
+                    It introduces a strict 2-step enterprise fulfillment workflow.
+                </p>
+                <mat-accordion>
+                    <mat-expansion-panel>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>Step 1: Order Creation (Reservation)</mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <p>When you create an order via the API or the UI, the stock is <b>soft-allocated</b>.</p>
+                        <ul>
+                            <li>The <code>AvailableQuantity</code> drops immediately.</li>
+                            <li>The <code>ReservedQuantity</code> increases by the same amount.</li>
+                            <li>Other users cannot accidentally double-sell these items.</li>
+                        </ul>
+                    </mat-expansion-panel>
+                    <mat-expansion-panel>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>Step 2: Fulfillment (Final Deduction)</mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <p>When the warehouse physically boxes and ships the order, you click <b>Fulfill</b>.</p>
+                        <ul>
+                            <li>The stock is permanently wiped from the <code>ReservedQuantity</code> pool.</li>
+                            <li>A permanent <code>OrderDeduction</code> transaction is written to the immutable ledger.
+                            </li>
+                        </ul>
+                    </mat-expansion-panel>
+                </mat-accordion>
+            </mat-card-content>
+        </mat-card>
+
+        <!-- Approvals Card -->
+        <mat-card class="help-card">
+            <mat-card-header>
+                <div mat-card-avatar class="card-icon approvals-icon">
+                    <mat-icon>security</mat-icon>
+                </div>
+                <mat-card-title>Governance & Approvals</mat-card-title>
+                <mat-card-subtitle>Maker-Checker System</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <p>
+                    The Ad-Hoc <b>Adjustments</b> page has been upgraded with automated control thresholds to prevent
+                    massive tampering.
+                </p>
+                <mat-accordion>
+                    <mat-expansion-panel>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>The Threat Threshold (50 Units)</mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <p>If a warehouse worker tries to manually <b>Add or Deduct</b> <i>more than 50 items</i> in a
+                            single click, the backend CQRS Handler intercepts it.</p>
+                        <ul>
+                            <li>The inventory levels will <b>NOT</b> immediately change.</li>
+                            <li>Instead, a <code>PendingApproval</code> request is silently logged to the database.</li>
+                            <li>A Manager must review and execute the <b>Approve</b> command to finalize the stock
+                                movement.</li>
+                        </ul>
+                    </mat-expansion-panel>
+                </mat-accordion>
+            </mat-card-content>
+        </mat-card>
+
+        <!-- History Card -->
+        <mat-card class="help-card">
+            <mat-card-header>
+                <div mat-card-avatar class="card-icon history-icon">
+                    <mat-icon>history</mat-icon>
+                </div>
+                <mat-card-title>Point-in-Time History</mat-card-title>
+                <mat-card-subtitle>Time-Travel Engine</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <p>
+                    You can query exactly what the warehouse stock looked like at any exact second in the past.
+                </p>
+                <mat-accordion>
+                    <mat-expansion-panel>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>How it Works</mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <p>The backend features an <code>O(1)</code> time-travel algorithm via the
+                            <code>/api/inventory/history</code> endpoint.</p>
+                        <p>Pass an ISO date string, and the system instantly pulls the <code>BeforeQuantity</code>
+                            snapshot from the exact ledger mark instead of reversing thousands of rows manually.</p>
+                    </mat-expansion-panel>
+                </mat-accordion>
+            </mat-card-content>
+        </mat-card>
+
+        <!-- Intelligence Card -->
+        <mat-card class="help-card">
+            <mat-card-header>
+                <div mat-card-avatar class="card-icon ai-icon">
+                    <mat-icon>psychology</mat-icon>
+                </div>
+                <mat-card-title>AI & Proactive Alerting</mat-card-title>
+                <mat-card-subtitle>System Guardians</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+                <p>
+                    The system acts on its own to alert you of danger.
+                </p>
+                <mat-accordion>
+                    <mat-expansion-panel>
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>Background Scanning</mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <p>An ASP.NET Core <code>BackgroundService</code> runs quietly alongside the web server.</p>
+                        <p>Every few hours, it sweeps the database tables. If any product drops below safe safety
+                            thresholds, it automatically emits a <code>SystemAlert</code> into the database which can be
+                            pushed to the Dashboard widget.</p>
+                    </mat-expansion-panel>
+                </mat-accordion>
+            </mat-card-content>
+        </mat-card>
+
+    </div>
+</div>

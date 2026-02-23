@@ -1,0 +1,22 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  IMTP.Domain -> E:\Paltech\InnovateX\IMTP\IMTP.Domain\bin\Debug\net8.0\IMTP.Domain.dll
+  IMTP.Contracts -> E:\Paltech\InnovateX\IMTP\IMTP.Contracts\bin\Debug\net8.0\IMTP.Contracts.dll
+  IMTP.Persistence -> E:\Paltech\InnovateX\IMTP\IMTP.Persistence\bin\Debug\net8.0\IMTP.Persistence.dll
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Commands\DeductStock\DeductStockCommandHandler.cs(60,65): error CS0117: 'AdjustmentStatusEnum' does not contain a definition for 'PendingApproval' [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Commands\AddStock\AddStockCommandHandler.cs(74,65): error CS0117: 'AdjustmentStatusEnum' does not contain a definition for 'PendingApproval' [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Queries\Reporting\GetStockMovementReportQueryHandler.cs(34,36): warning CS8601: Possible null reference assignment. [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Queries\GetInventory\GetInventoryHistoryQueryHandler.cs(32,36): warning CS8601: Possible null reference assignment. [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+
+Build FAILED.
+
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Queries\Reporting\GetStockMovementReportQueryHandler.cs(34,36): warning CS8601: Possible null reference assignment. [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Queries\GetInventory\GetInventoryHistoryQueryHandler.cs(32,36): warning CS8601: Possible null reference assignment. [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Commands\DeductStock\DeductStockCommandHandler.cs(60,65): error CS0117: 'AdjustmentStatusEnum' does not contain a definition for 'PendingApproval' [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+E:\Paltech\InnovateX\IMTP\IMTP.Application\Features\Inventory\Commands\AddStock\AddStockCommandHandler.cs(74,65): error CS0117: 'AdjustmentStatusEnum' does not contain a definition for 'PendingApproval' [E:\Paltech\InnovateX\IMTP\IMTP.Application\IMTP.Application.csproj]
+    2 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:01.49
+
+Workload updates are available. Run `dotnet workload list` for more information.

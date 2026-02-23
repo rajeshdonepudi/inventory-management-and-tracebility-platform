@@ -1,0 +1,346 @@
+<div class="dashboard">
+
+  <!-- ─── Page Header ──────────────────────────────────── -->
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Inventory health at a glance</p>
+    </div>
+    <div class="header-search">
+      <div class="search-input-wrap">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input class="search-input" placeholder="Product ID" [(ngModel)]="productId" />
+      </div>
+      <div class="search-input-wrap">
+        <mat-icon class="search-icon">location_on</mat-icon>
+        <input class="search-input" placeholder="Location ID" [(ngModel)]="locationId" />
+      </div>
+      <button class="btn-primary" (click)="loadDashboard()" [disabled]="loading">
+        <mat-icon *ngIf="!loading">refresh</mat-icon>
+        <mat-spinner *ngIf="loading" diameter="16"></mat-spinner>
+        Load
+      </button>
+      <button class="btn-primary" (click)="openScanner()" [disabled]="loading"
+        style="background: var(--accent-purple);">
+        <mat-icon>qr_code_scanner</mat-icon>
+        Scan Barcode
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── Error Banner ─────────────────────────────────── -->
+  <div class="alert-banner alert-error" *ngIf="error">
+    <mat-icon>error_outline</mat-icon>
+    {{ error }}
+  </div>
+
+  <!-- ─── KPI Cards (Dynamic) ──────────────────────────── -->
+  <div class="kpi-grid">
+
+    <!-- Global View Cards -->
+    <ng-container *ngIf="isGlobalView && globalMetrics">
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-icon"><mat-icon>category</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Products</div>
+          <div class="kpi-value">{{ globalMetrics.totalProducts | number }}</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-cyan">
+        <div class="kpi-icon"><mat-icon>store</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Locations</div>
+          <div class="kpi-value">{{ globalMetrics.totalLocations | number }}</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-icon"><mat-icon>inventory_2</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Units System-wide</div>
+          <div class="kpi-value">{{ globalMetrics.totalStockUnits | number }}</div>
+        </div>
+      </div>
+      <div class="kpi-card" [ngClass]="globalMetrics.lowStockItems > 0 ? 'kpi-red' : 'kpi-grey'">
+        <div class="kpi-icon"><mat-icon>warning</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Active Low-Stock Alerts</div>
+          <div class="kpi-value">{{ globalMetrics.lowStockItems | number }}</div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Item View Cards -->
+    <ng-container *ngIf="!isGlobalView">
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-icon"><mat-icon>inventory_2</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Available Stock</div>
+          <div class="kpi-value">{{ inventory?.availableQuantity ?? '—' }}</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-icon"><mat-icon>lock</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Reserved Stock</div>
+          <div class="kpi-value">{{ inventory?.reservedQuantity ?? '—' }}</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-icon"><mat-icon>trending_up</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Inflow (30d)</div>
+          <div class="kpi-value">{{ summary?.totalInflow ?? '—' }}</div>
+        </div>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-icon"><mat-icon>trending_down</mat-icon></div>
+        <div class="kpi-body">
+          <div class="kpi-label">Outflow (30d)</div>
+          <div class="kpi-value">{{ summary?.totalOutflow ?? '—' }}</div>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+
+  <div class="global-msg empty-state" *ngIf="isGlobalView && !loading">
+    <mat-icon>search</mat-icon>
+    <p>Enter a Product ID and Location ID above to view item-level history, forecasting, and quick actions.</p>
+
+    <div
+      style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color); width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+      <p style="margin: 0; color: var(--text-secondary); font-size: 0.9rem;">Automated Replenishment System</p>
+      <button class="btn-primary" (click)="runAutoReorder()" [disabled]="actionLoading"
+        style="background-color: var(--accent-blue); width: 100%;">
+        <mat-icon *ngIf="!actionLoading">autorenew</mat-icon>
+        <mat-spinner *ngIf="actionLoading" diameter="16"></mat-spinner>
+        Run Auto-Reorder Sweep
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── Status + Forecasting + Quick Actions (Item View) ── -->
+  <div class="middle-row item-grid-3" *ngIf="!isGlobalView">
+
+    <!-- Stock Status -->
+    <div class="status-card" *ngIf="inventory">
+      <div class="status-header">Stock Status</div>
+      <div class="status-body" [ngClass]="getStockStatusClass()">
+        <mat-icon>{{ inventory.availableQuantity < 10 ? 'warning' : 'check_circle' }}</mat-icon>
+            <span>{{ inventory.availableQuantity < 10 ? 'Low Stock Alert' : 'Stock Healthy' }}</span>
+      </div>
+      <div class="stock-detail">
+        Net Change (30d):
+        <strong [class.positive]="(summary?.netChange ?? 0) >= 0" [class.negative]="(summary?.netChange ?? 0) < 0">
+          {{ summary?.netChange != null ? (summary.netChange >= 0 ? '+' : '') + summary.netChange : '—' }}
+        </strong>
+      </div>
+    </div>
+
+    <!-- Forecasting Insight -->
+    <div class="status-card forecast-card" *ngIf="forecast">
+      <div class="status-header">30-Day Forecasting Insight</div>
+      <div class="status-body status-healthy" *ngIf="forecast.daysOfSupply > 30 && forecast.daysOfSupply < 999">
+        <mat-icon>lightbulb</mat-icon> <span>{{ forecast.daysOfSupply }} Days Supply Left</span>
+      </div>
+      <div class="status-body status-critical" *ngIf="forecast.daysOfSupply <= 30 && forecast.daysOfSupply > 0">
+        <mat-icon>trending_down</mat-icon> <span>Restock Urgent ({{ forecast.daysOfSupply }} Days)</span>
+      </div>
+      <div class="status-body" *ngIf="forecast.daysOfSupply === 999 || forecast.daysOfSupply === 0">
+        <mat-icon>info</mat-icon> <span>No Recent Consumption</span>
+      </div>
+      <div class="stock-detail forecast-detail">
+        Avg. Daily Burn: <strong>{{ forecast.averageDailyConsumption }} units/day</strong><br>
+        Run-out: <strong>{{ forecast.estimatedStockoutDate ? (forecast.estimatedStockoutDate | date:'MMM d, y') : 'N/A'
+          }}</strong>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-card">
+      <div class="qa-header">Quick Actions</div>
+      <div class="qa-grid">
+        <button class="qa-btn qa-add" (click)="openPanel('add')" [class.active]="activePanel === 'add'">
+          <mat-icon>add_circle</mat-icon>
+          <span>Add</span>
+        </button>
+        <button class="qa-btn qa-deduct" (click)="openPanel('deduct')" [class.active]="activePanel === 'deduct'">
+          <mat-icon>remove_circle</mat-icon>
+          <span>Deduct</span>
+        </button>
+        <button class="qa-btn qa-reserve" (click)="openPanel('reserve')" [class.active]="activePanel === 'reserve'">
+          <mat-icon>lock</mat-icon>
+          <span>Reserve</span>
+        </button>
+        <button class="qa-btn qa-release" (click)="openPanel('release')" [class.active]="activePanel === 'release'">
+          <mat-icon>lock_open</mat-icon>
+          <span>Release</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── Quick Action Panel ────────────────────────────── -->
+  <div class="action-panel" *ngIf="activePanel" [@fadeIn]>
+    <div class="action-panel-header">
+      <div class="action-panel-title">
+        <mat-icon>{{ panelIcon }}</mat-icon>
+        {{ panelTitle }}
+      </div>
+      <button class="close-btn" (click)="closePanel()"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <form [formGroup]="actionForm" (ngSubmit)="submitAction()" class="action-form">
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Quantity</mat-label>
+          <input matInput type="number" formControlName="quantity" min="1">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Source System</mat-label>
+          <input matInput formControlName="sourceSystem">
+        </mat-form-field>
+      </div>
+
+      <!-- Optional Lot Tracking Fields -->
+      <div class="form-row tracking-fields" *ngIf="activePanel === 'add' || activePanel === 'deduct'">
+        <mat-form-field appearance="outline">
+          <mat-label>Lot/Batch Number</mat-label>
+          <input matInput formControlName="lotNumber" placeholder="Opt. Lot">
+        </mat-form-field>
+        <mat-form-field appearance="outline" *ngIf="activePanel === 'add'">
+          <mat-label>Serial Number</mat-label>
+          <input matInput formControlName="serialNumber" placeholder="Opt. Serial">
+        </mat-form-field>
+        <mat-form-field appearance="outline" *ngIf="activePanel === 'add'">
+          <mat-label>Expiry Date</mat-label>
+          <input matInput type="date" formControlName="expiryDate">
+        </mat-form-field>
+      </div>
+
+      <div class="form-row form-actions">
+        <button class="btn-primary" type="submit" [disabled]="actionLoading || actionForm.invalid">
+          <mat-spinner *ngIf="actionLoading" diameter="16"></mat-spinner>
+          <span *ngIf="!actionLoading">Submit Action</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="alert-banner alert-success" *ngIf="actionResult">
+      <mat-icon>check_circle</mat-icon>{{ actionResult }}
+    </div>
+    <div class="alert-banner alert-error" *ngIf="actionError">
+      <mat-icon>error_outline</mat-icon>{{ actionError }}
+    </div>
+  </div>
+
+  <!-- ─── Active Lots (Traceability) ──────────────────────── -->
+  <div class="table-card" *ngIf="!isGlobalView">
+    <div class="table-header">
+      <div class="table-title">
+        <mat-icon>qr_code_2</mat-icon>
+        Active Lots & Batches
+        <span class="badge badge-amber" *ngIf="lots.length">{{ lots.length }}</span>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && lots.length === 0">
+      <mat-icon>inventory_2</mat-icon>
+      <p>No active lot tracking information for this product.</p>
+    </div>
+
+    <table mat-table [dataSource]="lots" *ngIf="lots.length > 0" class="txn-table">
+      <ng-container matColumnDef="lotNumber">
+        <th mat-header-cell *matHeaderCellDef>Lot Number</th>
+        <td mat-cell *matCellDef="let lot"><span class="badge badge-outline">{{ lot.lotNumber || '—' }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="serialNumber">
+        <th mat-header-cell *matHeaderCellDef>Serial #</th>
+        <td mat-cell *matCellDef="let lot">{{ lot.serialNumber || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef>Quantity</th>
+        <td mat-cell *matCellDef="let lot"><strong>{{ lot.quantity | number }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="expiryDate">
+        <th mat-header-cell *matHeaderCellDef>Expiry Status</th>
+        <td mat-cell *matCellDef="let lot">
+          <span class="date-cell" *ngIf="lot.expiryDate">
+            <mat-icon class="date-icon" [ngClass]="{'alert': isExpiringSoon(lot.expiryDate)}">event</mat-icon>
+            {{ lot.expiryDate | date:'mediumDate' }}
+          </span>
+          <span class="badge badge-grey" *ngIf="!lot.expiryDate">N/A</span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="lotColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: lotColumns;"></tr>
+    </table>
+  </div>
+
+  <!-- ─── Recent Transactions ───────────────────────────── -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">
+        <mat-icon>receipt_long</mat-icon>
+        Recent Transactions
+        <span class="badge badge-blue" *ngIf="recentTransactions.length">{{ recentTransactions.length }}</span>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && recentTransactions.length === 0">
+      <mat-icon>inbox</mat-icon>
+      <p>No transactions found. Load a product to see activity.</p>
+    </div>
+
+    <table mat-table [dataSource]="recentTransactions" *ngIf="recentTransactions.length > 0" class="txn-table">
+
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let tx">{{ (tx.createdAt | date:'MMM d, y HH:mm') || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let tx">
+          <span [class]="getTransactionBadgeClass(tx.transactionType)">{{ tx.transactionType }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="change">
+        <th mat-header-cell *matHeaderCellDef>Change</th>
+        <td mat-cell *matCellDef="let tx">
+          <span [class]="tx.quantityChange >= 0 ? 'positive' : 'negative'">
+            {{ tx.quantityChange >= 0 ? '+' : '' }}{{ tx.quantityChange }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="before">
+        <th mat-header-cell *matHeaderCellDef>Before</th>
+        <td mat-cell *matCellDef="let tx">{{ tx.beforeQuantity }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="after">
+        <th mat-header-cell *matHeaderCellDef>After</th>
+        <td mat-cell *matCellDef="let tx">{{ tx.afterQuantity }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="source">
+        <th mat-header-cell *matHeaderCellDef>Source System</th>
+        <td mat-cell *matCellDef="let tx">
+          <span class="badge badge-grey">{{ tx.sourceSystem || '—' }}</span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    </table>
+  </div>
+
+</div>
